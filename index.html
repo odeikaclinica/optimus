@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Optimus-Odeika">
+<meta name="theme-color" content="#0A2A2A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Optimus-Odeika Laboratorio Dental</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--app:#fff;--ink:#0b1f1f;--mut:#4d6463;--line:#dbe6e5;--tint:#eef6f5;--teal:#1A7F7A;--mag:#E91E8C;--red:#d93a2b;--g:#0A2A2A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--app);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+button,input,select{font:inherit}
+.bar{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-size:14px;font-weight:700}
+.home{border:0;background:none;color:#fff;font-weight:800;padding:6px 0;cursor:pointer}
+.out{border:0;background:#1d4443;color:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;cursor:pointer;margin-left:6px}
+.screen{max-width:560px;margin:0 auto;padding:6px 16px 110px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 12px #0001}
+.nav[hidden]{display:none}
+.nav button{border:0;background:none;color:var(--mut);padding:10px 2px 8px;font-size:12px;font-weight:700;display:grid;justify-items:center;gap:2px;min-height:56px;cursor:pointer}
+.nav button[aria-current=true]{color:var(--mag)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+h2{font-size:28px;line-height:1.05;letter-spacing:-.02em;margin:10px 0 12px;font-weight:800;scroll-margin-top:70px}
+.today{font-size:20px;font-weight:800;color:var(--teal)}
+.back{border:0;background:var(--tint);color:var(--teal);border-radius:12px;padding:8px 14px;min-height:40px;font-weight:800;cursor:pointer;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.tile{background:var(--tint);border-radius:16px;padding:12px;border:0;text-align:left;color:var(--ink);cursor:pointer}
+.tile b{display:block;font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap}
+.tile span{font-size:13px;color:var(--mut)}
+.tile.hot b{color:var(--red)}
+.grp{background:var(--teal);color:#fff;border-radius:12px;padding:8px 12px;margin:16px 0 8px;font-weight:700;display:flex;justify-content:space-between;gap:8px;scroll-margin-top:70px}
+.grp.late{background:var(--red)}.grp.wait{background:#5b4a8a}.grp.done{background:#3c5654}
+.grp .dt{font-size:18px;font-weight:800;color:#ffe27a}
+.card{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.card .l1{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.card .l2{font-size:14px;color:var(--mut)}
+.card .l3{font-size:13px;color:var(--mut);margin-top:2px}
+.card .l3 strong{color:var(--teal);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--tint);white-space:nowrap}
+.btn{border:0;border-radius:12px;padding:10px 14px;min-height:44px;font-weight:800;cursor:pointer;background:var(--tint);color:var(--ink)}
+.btn.main{background:var(--mag);color:#fff;width:100%;font-size:17px}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.on{background:var(--teal);color:#fff}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+.in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-size:16px;min-height:44px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.warn{font-size:14px;background:#fff1d6;border-radius:10px;padding:8px 10px;margin-top:10px}
+.users{display:grid;gap:10px;margin:16px 0}
+.users button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px;font-size:18px;font-weight:800;text-align:left;min-height:56px;cursor:pointer}
+.users button[aria-pressed=true]{border-color:var(--mag);background:var(--tint)}
+table.acct{width:100%;border-collapse:collapse;font-size:14px}
+.acct td{padding:6px 2px;border-bottom:1px solid var(--line)}
+.acct td:last-child{text-align:right}
+.acct tr.tot td{font-weight:800;border-bottom:0}
+.acct tr.debe td{font-size:20px;font-weight:800;color:var(--mag);border-bottom:0}
+.ticket{background:#fff;color:#111;font:13px/1.4 ui-monospace,Menlo,monospace;padding:14px;border:1px dashed #999;border-radius:6px;white-space:pre;overflow-x:auto}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:end center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.sheet{background:#fff;border-radius:22px;padding:16px 18px 18px;width:min(520px,100%);max-height:88svh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--mag);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:10;max-width:90vw}
+.toast[hidden]{display:none}
+.busy{position:fixed;inset:0;background:#fff9;display:grid;place-items:center;z-index:20;font-weight:800;color:var(--teal)}
+.busy[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="bar"><button class="home" id="home">Optimus-Odeika</button><span id="usr"></span></div>
+<main class="screen" id="screen"><p style="margin-top:40px">Cargando…</p></main>
+<nav class="nav" id="nav" hidden>
+  <button data-v="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Inicio</button>
+  <button data-v="recibir"><svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Recibir</button>
+  <button data-v="cobrar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Cobrar</button>
+  <button data-v="trabajos"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Trabajos</button>
+  <button data-v="gastos"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Gastos</button>
+  <button data-v="reporte"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Corte</button>
+</nav>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="busy" id="wait" hidden>Guardando…</div>
+<script>
+{
+let D=null,TOKEN=null,view="inicio",pick=null,MODO="LV";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const hoy=()=>iso(new Date());
+const ddmm=s=>s?s.slice(8)+"/"+s.slice(5,7):"";
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"],DLARGO=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const largo=s=>s?DIAS[pd(s).getDay()]+" "+ddmm(s):"sin fecha";
+const $$=n=>"$"+Math.round(n).toLocaleString("es-MX");
+const MODOS={LV:"Lunes a viernes",LS:"Lunes a sábado",LD:"Todos los días"};
+const habil=(w,m)=>m==="LD"||(m==="LS"&&w)||(m==="LV"&&w&&w<6);
+function addWD(s,n,m){m=m||MODO;const d=pd(s);let k=0;while(k<n){d.setDate(d.getDate()+1);if(habil(d.getDay(),m))k++}return iso(d)}
+function countWD(a,b,m){m=m||MODO;const d=pd(a),t=pd(b);let k=0;while(d<t){d.setDate(d.getDate()+1);if(habil(d.getDay(),m))k++}return k}
+const NOM=c=>D?.nombres?.[c]||c;
+const cat=k=>D.cat.find(c=>c.k===k);
+const catN=n=>D.cat.find(c=>c.n===n);
+const pagado=f=>D.pg.filter(p=>p.f===f).reduce((a,p)=>a+p.monto,0);
+const saldo=w=>w.precio==null?null:w.precio-pagado(w.f);
+const enCuenta=w=>!["Stand-by","Presupuesto","Cancelado"].includes(w.est);
+const corto=p=>{if(!p)return"sin paciente";return p};
+const isa=()=>D?.yo?.r==="Administrador";
+const API="https://script.google.com/macros/s/AKfycbwka1BZSxRCmjuGhoDhSqCIl2nKElljTvKzxfMMCJqZqlEbdtUfCCk3yEE_H-OUmIw/exec";
+async function api(fn,...a){let res;try{res=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args:a}),redirect:"follow"})}catch(x){throw new Error("Sin conexión. Revisa tu internet e intenta de nuevo.")}
+let j;try{j=await res.json()}catch(x){throw new Error("El servidor no respondió bien. Intenta de nuevo.")}if(!j.ok)throw new Error(j.e||"Error");return j.r}
+function call(fn,...a){return api(fn,...a).catch(e=>{const m=e.message||String(e);if(/CREA_PIN/.test(m)){pinForm(true)}else{toast(m);if(/sesión/.test(m)){salirLocal()}}throw e})}
+async function busy(p){$("wait").hidden=false;try{return await p}finally{$("wait").hidden=true}}
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+function modal(h){$("sheet").innerHTML=h;$("modal").hidden=false}
+function close(){$("modal").hidden=true}
+async function cargar(){D=await call("datos",TOKEN);MODO=D.modo||"LV";render()}
+function salirLocal(){TOKEN=null;D=null;try{localStorage.removeItem("labTok")}catch(x){}login()}
+
+/* ---------- login ---------- */
+async function login(){$("nav").hidden=true;$("usr").innerHTML="";let us=[];try{us=await call("usuarios")}catch(e){}
+pick=pick||us[0];$("screen").innerHTML=`<h2 style="margin-top:28px">¿Quién eres?</h2><div class="users">${us.map(u=>`<button data-u="${esc(u)}" aria-pressed="${u===pick}">${esc(u)}</button>`).join("")}</div><label for="pin">PIN</label><input class="in" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="btn main" id="enter" style="margin-top:14px">Entrar</button><p class="hint">El celular recuerda quién entró. Solo se vuelve a escribir después de "Salir".</p>`}
+
+/* ---------- PIN propio ---------- */
+let PIN_TMP="";
+function pinForm(forzado){$("nav").hidden=true;$("usr").innerHTML=`<button class="out" id="out">Salir</button>`;
+$("screen").innerHTML=`${forzado?"":`<button class="back" id="back">← Inicio</button>`}<h2 style="margin-top:20px">${forzado?"Crea tu PIN":"Cambiar mi PIN"}</h2>
+${forzado?`<p class="hint">Isaac te dio un PIN temporal. Ahora elige uno que solo tú sepas. Lo usarás cada vez que entres.</p>`:""}
+<div ${forzado&&PIN_TMP?"hidden":""}><label for="p-act">PIN ${forzado?"temporal":"actual"}</label><input class="in" id="p-act" type="password" inputmode="numeric" maxlength="6" autocomplete="off" value="${forzado?esc(PIN_TMP):""}"></div>
+<label for="p-new">PIN nuevo (4 a 6 números)</label><input class="in" id="p-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<label for="p-rep">Repite el PIN nuevo</label><input class="in" id="p-rep" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+<div id="p-msg"></div><button class="btn main" id="pin-save" style="margin-top:14px">Guardar mi PIN</button>
+<p class="hint">No uses números fáciles como 1234 o 1111. Si se te olvida, Isaac te da otro temporal.</p>`}
+
+/* ---------- tarjetas ---------- */
+function card(w){const s=saldo(w);return`<div class="card"><div class="l1"><span>${w.f} · ${esc(w.k||"Presupuesto")}${w.u?" ×"+w.u:""}</span><span class="money">${s==null?'<span class="pill">sin precio</span>':s>0?"Debe "+$$(s):"Pagado"}</span></div>
+<div class="l2">C.D. ${esc(w.d)} · ${esc(corto(w.p))}</div>
+<div class="l3">Recibido <strong>${largo(w.rec)}</strong> · hace ${Math.round((pd(hoy())-pd(w.rec||hoy()))/864e5)} días · Entrega <strong>${largo(w.due)}</strong>${w.precio!=null?" · Precio "+$$(w.precio)+" · Pagado "+$$(pagado(w.f)):""}</div>
+${w.tarde?`<div class="l3" style="color:var(--red)">⚠ ${esc(w.tarde)}</div>`:""}<div class="l2">${w.est?esc(w.est):"Sin estado"}${w.sb?" · "+esc(w.sb.fase)+" · espera: "+esc(w.sb.esp):""}${w.revisar?' · <span style="color:var(--red)">revisar</span>':""}</div>
+<div class="acts"><button class="btn sm" data-a="ficha" data-f="${w.f}">Ficha</button>${w.est==="Entregado"?"":w.est==="Stand-by"?`<button class="btn sm" data-a="react" data-f="${w.f}">Reactivar</button>`:`<button class="btn sm" data-a="ent" data-f="${w.f}">Entregar</button><button class="btn sm" data-a="sb" data-f="${w.f}">Stand-by</button>`}</div></div>`}
+
+/* ---------- pantallas ---------- */
+const V={};
+V.inicio=()=>{const t=hoy(),act=D.w.filter(w=>w.est!=="Entregado"&&enCuenta(w)),hoyL=act.filter(w=>w.due===t),late=act.filter(w=>w.due&&w.due<t);
+const debe=D.w.filter(enCuenta).reduce((a,w)=>a+Math.max(saldo(w)||0,0),0),isaacT=D.pg.filter(p=>!p.isaac).reduce((a,p)=>a+p.monto,0);
+return`<h2>Hola, ${esc(D.yo.n)}</h2><div class="today">${largo(t)}</div>
+<div class="tiles"><button class="tile" data-go="sec-hoy"><b>${hoyL.length}</b><span>entregas hoy</span></button><button class="tile ${late.length?"hot":""}" data-go="sec-late"><b>${late.length}</b><span>atrasados</span></button><button class="tile" data-go="sec-proc"><b>${act.length}</b><span>en proceso</span></button><button class="tile" data-go="sec-wait"><b>${D.w.filter(w=>!enCuenta(w)).length}</b><span>en espera</span></button><button class="tile" data-go="cobrar"><b class="money">${$$(debe)}</b><span>por cobrar</span></button><button class="tile" data-go="reporte"><b class="money">${$$(isa()?isaacT:corte(D.yo.c).dar)}</b><span>${isa()?"falta que te entreguen":"tienes que darle a Isaac"}</span></button></div>
+<button class="btn" data-go="medicos" style="width:100%;margin-bottom:4px">Médicos (${D.med.length}) · dar de alta o ver datos</button>
+<div class="grp"><span>Ruta de hoy</span><span class="dt">${ddmm(t)}</span></div>${hoyL.map(card).join("")||'<p class="hint">No hay entregas para hoy.</p>'}`};
+
+V.recibir=()=>`<h2>Recibir trabajo</h2><div class="today">El folio sale solo al guardar</div>
+<label for="r-rec">¿Qué día se recibió el trabajo?</label><input class="in" id="r-rec" type="date" value="${hoy()}" max="${hoy()}"><p class="hint" id="r-rechint">Si se recibió otro día, cámbialo aquí. Queda anotado que se capturó tarde.</p>
+<label for="r-dent">Dentista</label><select class="in" id="r-dent"><option value="">Elige…</option>${D.dent.map(d=>`<option ${d===V.nuevoMed?"selected":""}>${esc(d)}</option>`).join("")}<option value="__NUEVO">+ Dar de alta médico nuevo…</option></select>
+<label for="r-pac">Paciente, nombre y apellido</label><input class="in" id="r-pac" autocomplete="off">
+<label for="r-tipo">Trabajo</label><select class="in" id="r-tipo"><option value="">Elige…</option>${D.cat.map(c=>`<option value="${esc(c.n)}">${esc(c.n)}${c.nuevo?" (nuevo)":""}</option>`).join("")}<option value="__OTRO">Otro, no está en la lista…</option></select>
+<div id="r-otro" hidden><label for="r-otron">¿Qué trabajo es?</label><input class="in" id="r-otron" placeholder="Ej. Guarda oclusal rígida"><p class="hint">Se agrega a la lista como nuevo y a Isaac le llega para ponerle precio y días.</p></div>
+<div class="row2"><div><label for="r-u">Piezas</label><input class="in" id="r-u" type="number" min="1" value="1" inputmode="numeric"></div><div><label for="r-precio">Precio total $</label><input class="in" id="r-precio" type="number" min="0" inputmode="numeric"></div></div>
+<div class="row2"><div><label for="r-ant">Anticipo $</label><input class="in" id="r-ant" type="number" min="0" inputmode="numeric"></div><div><label for="r-forma">Forma</label><select class="in" id="r-forma"><option value="EFE">Efectivo</option><option value="TR">Transferencia</option><option value="TA">Tarjeta</option></select></div></div>
+<label>Entrega que se le dice al dentista</label>
+<div class="row2"><div><label for="r-dias" style="margin-top:0">Días hábiles</label><input class="in" id="r-dias" type="number" min="0" inputmode="numeric"></div><div><label for="r-due" style="margin-top:0">Fecha</label><input class="in" id="r-due" type="date"></div></div>
+<label for="r-modo">Se cuentan</label><select class="in" id="r-modo">${Object.entries(MODOS).map(([k,v])=>`<option value="${k}" ${k===MODO?"selected":""}>${v}</option>`).join("")}</select>
+<div class="tile" id="r-duebig" role="button" tabindex="0" style="margin-top:10px;display:block"><span>Elige el trabajo, escribe los días o toca aquí para elegir la fecha en el calendario.</span></div>
+<label for="r-notas">Notas (opcional)</label><input class="in" id="r-notas">
+<div id="r-msg"></div><button class="btn main" id="r-save" style="margin-top:14px">Guardar y agendar</button>`;
+
+V.cobrar=()=>`<h2>Cobrar</h2><label for="c-dent">Dentista</label><select class="in" id="c-dent"><option value="">Elige…</option>${D.dent.map(d=>`<option ${d===V.cd?"selected":""}>${esc(d)}</option>`).join("")}</select><div id="c-acct"></div>`;
+
+V.trabajos=()=>{const t=hoy(),act=D.w.filter(w=>w.est!=="Entregado"&&enCuenta(w)),late=act.filter(w=>w.due&&w.due<t),fechas=[...new Set(act.filter(w=>w.due&&w.due>=t).map(w=>w.due))].sort();
+let h=`<h2 id="sec-proc">Trabajos</h2><p class="hint">${act.length} en proceso</p>`;
+if(late.length)h+=`<div class="grp late" id="sec-late"><span>Atrasados</span><span>${late.length}</span></div>`+late.map(card).join("");
+fechas.forEach(d=>{h+=`<div class="grp" ${d===t?'id="sec-hoy"':""}><span>${d===t?"Entrega hoy":"Entrega"}</span><span class="dt">${largo(d)}</span></div>`+act.filter(w=>w.due===d).map(card).join("")});
+const sf=act.filter(w=>!w.due);if(sf.length)h+=`<div class="grp done"><span>Sin fecha prometida</span><span>${sf.length}</span></div>`+sf.map(card).join("");
+const es=D.w.filter(w=>!enCuenta(w));if(es.length)h+=`<div class="grp wait" id="sec-wait"><span>En espera, no se cobra</span><span>${es.length}</span></div>`+es.map(card).join("");
+const en=D.w.filter(w=>w.est==="Entregado").slice(-15).reverse();if(en.length)h+=`<div class="grp done"><span>Últimos entregados</span><span>${en.length}</span></div>`+en.map(card).join("");return h};
+
+V.medicos=()=>`<h2>Médicos</h2><button class="btn main" data-med="">+ Dar de alta médico nuevo</button><input class="in" id="m-bus" placeholder="Buscar por nombre" style="margin-top:12px">
+<div id="m-lista">${medLista("")}</div>`;
+function medLista(q){q=q.toLowerCase();return D.med.filter(m=>m.n.toLowerCase().includes(q)).map(m=>`<div class="card"><div class="l1"><span>C.D. ${esc(m.n)}</span><span class="money">${m.debe>0?"Debe "+$$(m.debe):""}</span></div>
+<div class="l2">${[m.clinica,m.dir,m.col].filter(Boolean).map(esc).join(" · ")||"Sin dirección"}</div>
+<div class="l3">${m.wa||m.tel?"WhatsApp "+esc(m.wa||m.tel):"Sin teléfono"}${m.recep?" · Entregar en recepción: "+esc(m.recep):""}${m.hor?" · "+esc(m.hor):""}${m.ced?" · Cédula "+esc(m.ced):""}</div>
+${!m.wa&&!m.tel||!m.dir?'<div class="l3" style="color:var(--red)">Faltan datos para la logística</div>':""}<div class="acts"><button class="btn sm" data-med="${m.row}">Ver y editar</button></div></div>`).join("")||'<p class="hint">No hay médicos con ese nombre.</p>'}
+function medForm(m){m=m||{};const f=(id,lab,v,ex)=>`<label for="${id}">${lab}</label><input class="in" id="${id}" value="${esc(v||"")}" ${ex||""}>`;
+modal(`<h2>${m.row?"Editar médico":"Médico nuevo"}</h2>${f("m-n","Nombre completo",m.n,'placeholder="Nombre y apellidos"')}${f("m-ced","Cédula profesional",m.ced,'inputmode="numeric"')}
+<div class="row2"><div>${f("m-wa","WhatsApp / celular",m.wa,'inputmode="tel"')}</div><div>${f("m-tel","Teléfono del consultorio",m.tel,'inputmode="tel"')}</div></div>${f("m-mail","Correo",m.mail,'type="email"')}
+${f("m-cli","Consultorio o clínica",m.clinica)}${f("m-dir","Dirección (calle y número)",m.dir)}${f("m-col","Colonia / alcaldía",m.col)}
+<label for="m-recep">¿Se le entrega en recepción?</label><select class="in" id="m-recep"><option value="">Sin dato</option><option ${m.recep==="Sí"?"selected":""}>Sí</option><option ${m.recep==="No"?"selected":""}>No</option></select>
+${f("m-hor","Horario para entregar",m.hor,'placeholder="Ej. lun a vie de 10 a 18 h"')}${f("m-quien","Quién recibe",m.quien,'placeholder="Ej. asistente Laura"')}
+<label for="m-tipo">Tipo de cliente</label><select class="in" id="m-tipo"><option value="">Sin dato</option><option ${m.tipo==="Nuevo"?"selected":""}>Nuevo</option><option ${m.tipo==="Frecuente"?"selected":""}>Frecuente</option></select><p class="hint">Clientes nuevos: anticipo mínimo del 50%.</p>
+${f("m-notas","Notas",m.notas)}<button class="btn main" id="m-save" data-row="${m.row||""}" style="margin-top:14px">Guardar médico</button>`)}
+const CONC=["Gasolina moto","Material","Porcelana Don Memo","Colado externo","Envío / Uber","Mantenimiento moto","Otro"];
+const PAGO={LAB:"Efectivo del laboratorio",PROPIO:"Dinero propio (se le regresa)",TR:"Transferencia",TA:"Tarjeta"};
+V.gastos=()=>{const mine=isa()?D.gs:D.gs.filter(g=>g.por===D.yo.c);return`<h2>Registrar gasto</h2>
+<div class="row2"><div><label for="g-fecha">Fecha</label><input class="in" id="g-fecha" type="date" value="${hoy()}"></div><div><label for="g-monto">Monto $</label><input class="in" id="g-monto" type="number" min="1" inputmode="numeric"></div></div>
+<label for="g-con">Concepto</label><select class="in" id="g-con">${CONC.map(c=>`<option>${c}</option>`).join("")}</select>
+<label for="g-det">Detalle</label><input class="in" id="g-det" placeholder="Ej. 5 litros, gasolinera Ermita">
+<label for="g-pago">¿Con qué se pagó?</label><select class="in" id="g-pago">${Object.entries(PAGO).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
+<label for="g-foto">Foto del ticket</label><input class="in" id="g-foto" type="file" accept="image/*"><div id="g-img"></div><p class="hint">Si no dieron ticket, se guarda igual y queda como "sin comprobante".</p>
+<button class="btn main" id="g-save" style="margin-top:12px">Guardar gasto</button>
+<div class="grp done"><span>${isa()?"Gastos de todos":"Mis gastos"}</span><span class="money">${$$(mine.reduce((a,g)=>a+g.monto,0))}</span></div>
+${mine.slice(-30).reverse().map(g=>`<div class="card"><div class="l1"><span>${esc(g.con)}</span><span class="money">${$$(g.monto)}</span></div><div class="l3"><strong>${largo(g.fecha)}</strong> · ${esc(NOM(g.por))} · ${esc(PAGO[g.con2]||g.con2)}</div><div class="l2">${esc(g.det)} · ${g.foto?`<a href="${esc(g.foto)}" target="_blank">ver ticket</a>`:"sin comprobante"} · ${g.ok?"Revisado por Isaac":"Por revisar"}</div>${isa()&&!g.ok?`<div class="acts"><button class="btn sm" data-ok="${g.id}">Revisado</button></div>`:""}</div>`).join("")||'<p class="hint">Sin gastos.</p>'}`};
+
+function corte(u){const pg=D.pg.filter(p=>p.por===u&&!p.isaac),gs=D.gs.filter(g=>g.por===u&&!g.corte);const efe=pg.filter(p=>p.forma==="EFE").reduce((a,p)=>a+p.monto,0),otro=pg.filter(p=>p.forma!=="EFE").reduce((a,p)=>a+p.monto,0),gl=gs.filter(g=>g.con2==="LAB").reduce((a,g)=>a+g.monto,0),gp=gs.filter(g=>g.con2==="PROPIO"&&g.reem!=="desp").reduce((a,g)=>a+g.monto,0),prop=gs.filter(g=>g.con2==="PROPIO"),pend=D.gs.filter(g=>g.por===u&&g.con2==="PROPIO"&&g.reem==="desp"&&!g.pagR);return{efe,otro,gl,gp,dar:efe-gl-gp,pg,gs,prop,pend}}
+function corteCard(u,adm){const c=corte(u);return`<div class="grp"><span>${adm?esc(NOM(u)):"Mi corte"}</span><span class="dt money">Entregar ${$$(c.dar)}</span></div><table class="acct">
+<tr><td>Cobrado en efectivo</td><td class="money">${$$(c.efe)}</td></tr><tr><td>Menos gastos con efectivo del laboratorio</td><td class="money">−${$$(c.gl)}</td></tr><tr><td>Menos gastos con su dinero que se le regresan en este corte</td><td class="money">−${$$(c.gp)}</td></tr><tr class="debe"><td>Efectivo a entregar a Isaac</td><td class="money">${$$(c.dar)}</td></tr>
+<tr><td>Cobrado por transferencia o tarjeta (verificar en la cuenta)</td><td class="money">${$$(c.otro)}</td></tr></table>${c.dar<0?`<div class="warn">Pagó más de lo que cobró: el laboratorio le debe ${$$(-c.dar)}.</div>`:""}
+${c.prop.length?`<label>Gastos con su dinero: ¿cuándo se le regresa?</label>${c.prop.map(g=>`<div class="card"><div class="l1"><span>${esc(g.con)} · ${ddmm(g.fecha)}</span><span class="money">${$$(g.monto)}</span></div>${adm?`<div class="acts"><button class="btn sm ${g.reem!=="desp"?"on":""}" data-reem="desc" data-g="${g.id}">En este corte</button><button class="btn sm ${g.reem==="desp"?"on":""}" data-reem="desp" data-g="${g.id}">Se lo pago después</button></div>`:`<div class="l2">${g.reem==="desp"?"Isaac te lo paga después":"Se descuenta en este corte"}</div>`}</div>`).join("")}`:""}
+${c.pend.length?`<div class="warn">${adm?"Le debes a "+esc(NOM(u)):"Isaac te debe"} ${$$(c.pend.reduce((a,g)=>a+g.monto,0))} de gastos que pagó con su dinero.</div>${adm?c.pend.map(g=>`<button class="btn sm" data-pagr="${g.id}" style="margin:6px 6px 0 0">Ya le pagué ${esc(g.con)} ${$$(g.monto)}</button>`).join(""):""}`:""}
+${adm&&(c.pg.length||c.gs.length)?`<button class="btn sm" data-corte="${esc(NOM(u))}" style="margin-top:8px">Recibí el corte de ${esc(NOM(u))}</button>`:""}`}
+V.reporte=()=>{const adm=isa(),det=D.w.filter(w=>w.sb),fs=D.w.map(w=>w.f).filter(Boolean).sort((a,b)=>a-b),gaps=[];for(let i=fs[0];i<=fs[fs.length-1];i++)if(!fs.includes(i))gaps.push(i);
+const sp=D.w.filter(w=>w.precio==null&&!["Presupuesto","Cancelado"].includes(w.est)),sinq=D.pg.filter(p=>!p.por&&!p.isaac),nv=D.cat.filter(c=>c.nuevo),cl=Object.keys(D.nombres).filter(c=>c!==D.yo.c||!adm);
+let h=`<h2>${adm?"Cortes del equipo":"Mi corte con Isaac"}</h2>`+(adm?Object.keys(D.nombres).filter(c=>c!==D.yo.c).map(u=>corteCard(u,true)).join(""):corteCard(D.yo.c,false));
+if(adm&&sinq.length)h+=`<div class="warn">Hay ${$$(sinq.reduce((a,p)=>a+p.monto,0))} cobrados sin saber quién los recibió: folio ${sinq.map(p=>p.f).join(", ")}.</div>`;
+h+=`<div class="grp wait"><span>Detenidos con avance</span><span class="money">${$$(det.reduce((a,w)=>a+(w.sb.inv||0),0))}</span></div>${det.map(w=>`<div class="card"><div class="l1"><span>${w.f} · ${esc(w.k)}</span><span class="money">${$$(w.sb.inv||0)}</span></div><div class="l2">${esc(w.d)} · desde ${ddmm(w.sb.desde)} · ${esc(w.sb.fase)}</div></div>`).join("")||'<p class="hint">Ningún trabajo detenido.</p>'}`;
+const tar=D.w.filter(w=>w.tarde).slice(-20).reverse();if(adm&&tar.length)h+=`<div class="grp late"><span>Capturados tarde</span><span>${tar.length}</span></div>${tar.map(w=>`<div class="card"><div class="l1"><span>${w.f} · ${esc(w.k)}</span><span>${esc(w.por||"")}</span></div><div class="l2">${esc(w.tarde)}</div></div>`).join("")}`;
+if(adm){if(nv.length)h+=`<div class="grp"><span>Trabajos nuevos por revisar</span><span>${nv.length}</span></div>${nv.map(c=>`<div class="card"><div class="l1"><span>${esc(c.n)}</span><span class="pill">ponle precio y días en CATALOGO</span></div></div>`).join("")}`;
+h+=`<div class="grp late"><span>Folios que faltan</span><span>${gaps.length}</span></div><p class="hint">${gaps.length?gaps.join(", "):"Ningún folio brincado."}</p><div class="grp done"><span>Sin precio</span><span>${sp.length}</span></div><p class="hint">${sp.map(w=>w.f).join(", ")||"Todos tienen precio."}</p>`}
+return h};
+
+function render(){if(!D){login();return}$("nav").hidden=false;$("usr").innerHTML=`${esc(D.yo.n)}<button class="out" id="mypin">PIN</button><button class="out" id="out">Salir</button>`;
+$("screen").innerHTML=(view!=="inicio"?`<button class="back" id="back">← Inicio</button>`:"")+V[view]();
+for(const b of $("nav").children)b.setAttribute("aria-current",b.dataset.v===view);window.scrollTo(0,0);if(view==="cobrar"&&V.cd)acct()}
+
+/* ---------- recibir: fechas ---------- */
+const recD=()=>$("r-rec")?.value||hoy();
+function calcDue(){const n=$("r-dias").value;if(n===""){bigDue();return}$("r-due").value=addWD(recD(),+n);const c=catN($("r-tipo").value);bigDue(c&&c.d?(c.d==+n?`Estándar de este trabajo: ${c.d} días hábiles.`:`El estándar de este trabajo son ${c.d} días: le estás dando ${n}.`):"Este trabajo no tiene días estándar todavía.")}
+function bigDue(nota){const v=$("r-due").value;$("r-duebig").innerHTML=v?`<span>Se le dice al dentista · toca para cambiar</span><b style="font-size:24px;color:var(--teal)">${DLARGO[pd(v).getDay()]} ${ddmm(v)}/${v.slice(0,4)}</b><span>${esc(nota||"")}</span>`:"<span>Elige el trabajo, escribe los días o toca aquí para elegir la fecha en el calendario.</span>"}
+function readR(){const t=$("r-tipo").value,otro=t==="__OTRO"?$("r-otron").value.trim():"";return{rec:recD(),dent:$("r-dent").value,pac:$("r-pac").value.trim(),tipo:t==="__OTRO"?"":t,otro,u:+$("r-u").value||"",precio:$("r-precio").value===""?null:+$("r-precio").value,ant:+$("r-ant").value||0,forma:$("r-forma").value,due:$("r-due").value,dias:$("r-dias").value,notas:$("r-notas").value.trim()}}
+function faltan(o){const m=[];if(!o.dent)m.push("Elige el dentista.");if(!o.pac)m.push("Escribe el paciente.");else if(o.pac.split(/\s+/).length<2)m.push("Falta el apellido del paciente.");if(!o.tipo&&!o.otro)m.push($("r-tipo").value==="__OTRO"?"Escribe qué trabajo es.":"Elige el trabajo.");if(o.precio==null)m.push("Pon el precio.");if(!o.due)m.push("Pon la fecha de entrega.");else if(o.due<=hoy())m.push("La entrega tiene que ser después de hoy.");if(o.ant>(o.precio||0))m.push("El anticipo es mayor que el precio.");return m}
+
+/* ---------- cobrar ---------- */
+function reparto(dn,monto){const ws=D.w.filter(w=>w.d===dn&&enCuenta(w)&&w.precio!=null&&saldo(w)>0).sort((a,b)=>a.rec.localeCompare(b.rec)||a.f-b.f);let r=monto;const out=[];for(const w of ws){if(r<=0)break;const x=Math.min(r,saldo(w));out.push([w,x]);r-=x}return{out,sobra:r}}
+function acct(){const dn=$("c-dent").value;V.cd=dn;if(!dn){$("c-acct").innerHTML="";return}const sc=D.w.filter(w=>w.d===dn),pc=sc.filter(w=>enCuenta(w)&&w.est!=="Entregado"||enCuenta(w)&&saldo(w)>0),es=sc.filter(w=>!enCuenta(w));
+const tot=pc.reduce((a,w)=>a+(w.precio||0),0),pag=pc.reduce((a,w)=>a+pagado(w.f),0);
+$("c-acct").innerHTML=`<div class="grp"><span>Por cobrar</span><span>${pc.length}</span></div><table class="acct">${pc.map(w=>`<tr><td>${w.f} · ${esc(w.k)} · ${esc(corto(w.p))}</td><td class="money">${w.precio==null?"sin precio":$$(w.precio)}</td></tr>`).join("")}
+<tr class="tot"><td>Total de trabajos</td><td class="money">${$$(tot)}</td></tr><tr class="tot"><td>Pagado</td><td class="money">${$$(pag)}</td></tr><tr class="debe"><td>Debe</td><td class="money">${$$(tot-pag)}</td></tr></table>
+${pc.some(w=>w.precio==null)?'<div class="warn">Hay trabajos sin precio: no suman hasta que se les ponga.</div>':""}
+${es.length?`<div class="grp wait"><span>En espera, no se cobra</span><span>${es.length}</span></div><table class="acct">${es.map(w=>`<tr><td>${w.f} · ${esc(w.k||"Presupuesto")} · ${esc(w.est)}</td><td class="money">${w.precio==null?"":$$(w.precio)}</td></tr>`).join("")}</table>`:""}
+<div class="row2"><div><label for="c-monto">Recibe $</label><input class="in" id="c-monto" type="number" min="1" inputmode="numeric"></div><div><label for="c-forma">Forma</label><select class="in" id="c-forma"><option value="EFE">Efectivo</option><option value="TR">Transferencia</option><option value="TA">Tarjeta</option></select></div></div>
+<div id="c-rep"></div><button class="btn main" id="c-save" style="margin-top:14px">Cobrar y hacer recibo</button>`;rep()}
+function rep(){const m=+$("c-monto")?.value||0;if(!$("c-rep"))return;if(!m){$("c-rep").innerHTML='<p class="hint">El dinero se reparte solo, empezando por el trabajo más viejo.</p>';return}const{out,sobra}=reparto($("c-dent").value,m);
+$("c-rep").innerHTML=`<label>Se aplica así</label><table class="acct">${out.map(([w,x])=>`<tr><td>${w.f} · ${esc(w.k)} · queda ${$$(saldo(w)-x)}</td><td class="money">${$$(x)}</td></tr>`).join("")}</table>${sobra>0?`<div class="warn">Sobran ${$$(sobra)}: quedaría como saldo a favor.</div>`:""}`}
+function ticket(r,dn,forma,monto){const L=s=>String(s).slice(0,24).padEnd(24),R=s=>String(s).padStart(10);const n=new Date();
+return["OPTIMUS-ODEIKA","LABORATORIO DENTAL","RECIBO "+r.recibo,ddmm(hoy())+"/"+n.getFullYear()+" "+pad(n.getHours())+":"+pad(n.getMinutes())+"  Cobró: "+r.cobro,"","C.D. "+dn,"-".repeat(34),...r.out.filter(x=>x.f).map(x=>L(x.f+" "+x.k+" "+(x.p||""))+R($$(x.x))),"-".repeat(34),L("Recibido "+forma)+R($$(monto)),L("Saldo anterior")+R($$(r.antes)),L("DEBE AHORA")+R($$(r.debe)),...r.out.filter(x=>x.favor).map(x=>L("A favor")+R($$(x.favor))),"","Gracias"].join("\n")}
+
+/* ---------- ficha imagen para el doctor ---------- */
+/* QR: qrcode-generator (c) Kazuhiko Arase, MIT */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)};
+
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fLarga=s=>s?DIAS[pd(s).getDay()]+" "+s.slice(8)+" "+MES[+s.slice(5,7)-1]+" "+s.slice(0,4):"—";
+const ahoraTxt=()=>{const n=new Date();return fLarga(hoy())+" · "+pad(n.getHours())+":"+pad(n.getMinutes())};
+function medDe(n){return (D?.med||[]).find(m=>m.n===n)}
+function waNum(n){let x=String(n||"").replace(/\D/g,"");if(x.length===10)x="52"+x;return x.length>=12?x:""}
+function fichaPNG(o){const W=1080,P=64,c=document.createElement("canvas"),g=c.getContext("2d");
+const F=(w,sz)=>`${w} ${sz}px -apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
+const lines=[];g.font=F(600,34);
+const wrap=(t,max)=>{const out=[];let cur="";for(const word of String(t).split(/\s+/)){const tr=cur?cur+" "+word:word;if(g.measureText(tr).width>max&&cur){out.push(cur);cur=word}else cur=tr}out.push(cur);return out};
+let h=330;for(const r of o.rows){if(r.sep){h+=34;continue}g.font=F(r.big?800:600,r.big?44:34);const L=wrap(r.v??"—",W-P*2-300);h+=Math.max(1,L.length)*(r.big?56:46)+14;lines.push(L)}
+if(o.tabla)h+=o.tabla.length*50+70;h+=200+(o.ver?330:0);c.width=W;c.height=h;
+g.fillStyle="#fff";g.fillRect(0,0,W,h);g.fillStyle="#0A2A2A";g.fillRect(0,0,W,200);g.fillStyle="#1A7F7A";g.fillRect(0,200,W,12);
+g.fillStyle="#fff";g.font=F(800,54);g.fillText("OPTIMUS-ODEIKA",P,92);g.font=F(600,32);g.fillStyle="#bfe3df";g.fillText("LABORATORIO DENTAL",P,142);
+g.textAlign="right";g.fillStyle="#fff";g.font=F(800,40);g.fillText(o.num||"",W-P,92);g.font=F(500,26);g.fillStyle="#bfe3df";g.fillText(ahoraTxt(),W-P,142);g.textAlign="left";
+g.fillStyle="#1A7F7A";g.font=F(800,40);g.fillText(o.titulo,P,282);let y=345,li=0;
+for(const r of o.rows){if(r.sep){g.strokeStyle="#dbe6e5";g.lineWidth=2;g.beginPath();g.moveTo(P,y-14);g.lineTo(W-P,y-14);g.stroke();y+=20;continue}
+const L=lines[li++],lh=r.big?56:46;g.fillStyle="#4d6463";g.font=F(500,30);g.fillText(r.l,P,y);
+g.fillStyle=r.c||"#0b1f1f";g.font=F(r.big?800:600,r.big?44:34);L.forEach((t,i)=>g.fillText(t,P+300,y+i*lh));y+=L.length*lh+14}
+if(o.tabla){y+=16;g.fillStyle="#eef6f5";g.fillRect(P-16,y-40,W-P*2+32,o.tabla.length*50+40);g.font=F(600,30);
+for(const [a,b] of o.tabla){g.fillStyle="#0b1f1f";g.fillText(String(a).slice(0,42),P,y);g.textAlign="right";g.fillText(b,W-P,y);g.textAlign="left";y+=50}y+=30}
+if(o.ver){y+=10;const q=qrcode(0,"M");q.addData(o.ver.url);q.make();const n=q.getModuleCount(),S=270,cell=S/n;
+g.fillStyle="#eef6f5";g.fillRect(P-16,y,W-P*2+32,S+40);g.fillStyle="#fff";g.fillRect(P,y+20,S,S);g.fillStyle="#0A2A2A";
+for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(P+Math.floor(k*cell),y+20+Math.floor(r*cell),Math.ceil(cell),Math.ceil(cell));
+const tx=P+S+36;g.fillStyle="#1A7F7A";g.font=F(800,32);g.fillText("Comprobante verificable",tx,y+70);g.fillStyle="#0b1f1f";g.font=F(800,40);g.fillText(o.ver.code,tx,y+130);
+g.fillStyle="#4d6463";g.font=F(500,26);["Escanea el QR con la cámara para","ver los datos reales en la bitácora","del laboratorio. Si no coinciden,","el comprobante fue alterado."].forEach((t,i)=>g.fillText(t,tx,y+180+i*34));y+=S+60}
+const H=Math.min(h,y+150),c2=document.createElement("canvas");c2.width=W;c2.height=H;const g2=c2.getContext("2d");g2.drawImage(c,0,0);
+g2.fillStyle="#1A7F7A";g2.fillRect(0,H-120,W,120);g2.fillStyle="#fff";g2.font=F(600,28);g2.textAlign="center";g2.fillText(o.pie||"Gracias por su confianza",W/2,H-70);g2.font=F(500,22);g2.fillText("Comprobante generado por Optimus-Odeika Laboratorio Dental",W/2,H-34);
+return c2.toDataURL("image/png")}
+function fichaRecepcion(w){const pg=pagado(w.f),s=saldo(w);return{tipo:"Recepción",ref:w.f,num:"Folio "+w.f,titulo:"COMPROBANTE DE RECEPCIÓN",doc:w.d,rows:[
+{l:"Doctor(a)",v:"C.D. "+w.d},{l:"Paciente",v:w.p||"—"},{l:"Trabajo",v:(w.kn||w.k||"Presupuesto")+(w.u?" × "+w.u:"")},...(w.proc&&w.proc!==w.kn?[{l:"Indicaciones",v:w.proc}]:[]),
+{sep:1},{l:"Recibido",v:fLarga(w.rec)},{l:"Entrega",v:fLarga(w.due),big:1,c:"#1A7F7A"},{sep:1},
+{l:"Importe",v:w.precio==null?"Por cotizar":$$(w.precio)},{l:"Anticipo",v:$$(pg)},{l:"Saldo",v:s==null?"—":$$(s),big:1,c:s>0?"#d93a2b":"#1A7F7A"},{sep:1},{l:"Recibió",v:NOM(w.por)||"—"}],
+pie:"Conserve este comprobante · Folio "+w.f}}
+function fichaPago(r,dn,forma,monto){return{tipo:"Pago",ref:r.recibo,num:r.recibo,titulo:"RECIBO DE PAGO",doc:dn,rows:[{l:"Doctor(a)",v:"C.D. "+dn},{l:"Forma de pago",v:forma},{l:"Recibimos",v:$$(monto),big:1,c:"#1A7F7A"},{l:"Cobró",v:r.cobro},{sep:1}],
+tabla:[...r.out.filter(x=>x.f).map(x=>["Folio "+x.f+" · "+(x.k||"")+" · "+(x.p||""),$$(x.x)]),...r.out.filter(x=>x.favor).map(x=>["Saldo a favor",$$(x.favor)])],
+pie:"Saldo anterior "+$$(r.antes)+"  ·  Saldo actual "+$$(r.debe)}}
+function fichaEntrega(w){const s=saldo(w);return{tipo:"Entrega",ref:w.f,num:"Folio "+w.f,titulo:"COMPROBANTE DE ENTREGA",doc:w.d,rows:[
+{l:"Doctor(a)",v:"C.D. "+w.d},{l:"Paciente",v:w.p||"—"},{l:"Trabajo",v:(w.kn||w.k||"")+(w.u?" × "+w.u:"")},{sep:1},
+{l:"Entregado",v:w.ent?fLarga(w.ent.fecha):fLarga(hoy()),big:1,c:"#1A7F7A"},{l:"Recibió",v:w.ent?.quien||"—"},{sep:1},
+{l:"Importe",v:w.precio==null?"Por cotizar":$$(w.precio)},{l:"Pagado",v:$$(pagado(w.f))},{l:"Saldo",v:s==null?"—":$$(s),big:1,c:s>0?"#d93a2b":"#1A7F7A"}],
+pie:s>0?"Saldo pendiente "+$$(s)+" · Gracias":"Trabajo liquidado · Gracias"}}
+async function verFicha(o,extra){try{o.ver=await busy(call("emitirFicha",TOKEN,o.tipo,o.ref))}catch(x){toast("No se pudo generar el código de verificación. Revisa el internet e intenta de nuevo.");return}const url=fichaPNG(o),m=medDe(o.doc),num=waNum(m?.wa||m?.tel);V.ficha={url,o,num};
+modal(`<h2>${esc(o.titulo.charAt(0)+o.titulo.slice(1).toLowerCase())}</h2>${extra||""}<img src="${url}" alt="Ficha para el doctor" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+<div class="acts" style="margin-top:12px"><button class="btn main" id="f-share">Enviar imagen</button>${num?`<button class="btn" id="f-wa">Abrir chat del doctor</button>`:""}<button class="btn" data-close>Listo</button></div>
+<p class="hint">${num?"WhatsApp del doctor: "+esc(m.wa||m.tel)+". ":"Este doctor no tiene WhatsApp registrado (agrégalo en Médicos). "}En "Enviar imagen" elige WhatsApp y al doctor. Si tu celular no abre esa opción, mantén presionada la imagen y toca Compartir.</p>`)}
+async function shareFicha(){const{url,o}=V.ficha;try{const b=await (await fetch(url)).blob(),f=new File([b],(o.num||"ficha").replace(/\s+/g,"_")+".png",{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:o.titulo});return}}catch(x){if(x&&x.name==="AbortError")return}
+const a=document.createElement("a");a.href=url;a.download=(o.num||"ficha").replace(/\s+/g,"_")+".png";document.body.appendChild(a);a.click();a.remove();toast("Se descargó la imagen: mándala desde WhatsApp")}
+
+/* ---------- fotos ---------- */
+function foto(file){return new Promise(ok=>{if(!file){ok(null);return}const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};img.onerror=()=>ok(null);img.src=u})}
+
+/* ---------- eventos ---------- */
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;render()}});
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal"||e.target.dataset.close!=null)close()});
+$("screen").addEventListener("input",e=>{if(e.target.id==="m-bus")$("m-lista").innerHTML=medLista(e.target.value);if(e.target.id==="r-dias")calcDue();if(e.target.id==="c-monto")rep()});
+$("screen").addEventListener("change",e=>{const id=e.target.id;
+if(id==="r-tipo"){const v=e.target.value,c=catN(v);$("r-otro").hidden=v!=="__OTRO";if(c&&c.p&&$("r-precio").value==="")$("r-precio").value=c.p*(+$("r-u").value||1);$("r-dias").value=c&&c.d?c.d:"";calcDue()}
+if(id==="r-modo"){MODO=e.target.value;calcDue()}
+if(id==="r-rec"){let v=e.target.value;if(!v||v>hoy()){e.target.value=v=hoy();toast("No puede ser una fecha futura")}const d=Math.round((pd(hoy())-pd(v))/864e5);$("r-rechint").innerHTML=d>0?`<span style="color:var(--red);font-weight:700">Se va a anotar que se capturó ${d} ${d===1?"día":"días"} tarde. Isaac lo verá en su reporte.</span>`:"Si se recibió otro día, cámbialo aquí. Queda anotado que se capturó tarde.";calcDue()}
+if(id==="r-due"){const v=e.target.value;if(v){const n=countWD(recD(),v);$("r-dias").value=n;const w=pd(v).getDay(),c=catN($("r-tipo").value);bigDue((habil(w,MODO)?"":"Ojo: ese día no es hábil. ")+`Son ${n} días hábiles`+(c&&c.d&&c.d!==n?` (el estándar son ${c.d}).`:"."))}else bigDue()}
+if(id==="c-dent")acct();
+if(id==="r-dent"&&e.target.value==="__NUEVO"){e.target.value="";V.desdeRecibir=true;medForm()}
+if(id==="g-foto"&&e.target.files[0])$("g-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Ticket" style="max-width:100%;border-radius:12px;margin-top:8px">`;
+if(id==="e-foto"&&e.target.files[0])$("e-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Entrega" style="max-width:100%;border-radius:12px;margin-top:8px">`});
+$("sheet").addEventListener("change",e=>{if(e.target.id==="e-foto"&&e.target.files[0])$("e-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Entrega" style="max-width:100%;border-radius:12px;margin-top:8px">`});
+
+document.addEventListener("click",async e=>{const t=e.target,id=t.id;
+const u=t.closest("[data-u]");if(u){pick=u.dataset.u;for(const b of document.querySelectorAll("[data-u]"))b.setAttribute("aria-pressed",b===u);return}
+if(id==="enter"){try{const pv=$("pin").value,r=await busy(call("login",pick,pv));TOKEN=r.token;try{localStorage.setItem("labTok",TOKEN)}catch(x){}view="inicio";if(r.cambiar){PIN_TMP=pv;pinForm(true);return}await busy(cargar())}catch(x){}return}
+if(id==="mypin"){pinForm(false);return}
+if(id==="pin-save"){const a=$("p-act").value.trim(),n=$("p-new").value.trim(),r2=$("p-rep").value.trim(),msg=x=>$("p-msg").innerHTML=`<div class="warn">${esc(x)}</div>`;
+if(!a){msg("Escribe tu PIN actual");return}if(!/^[1-9][0-9]{3,5}$/.test(n)){msg("El PIN nuevo debe tener de 4 a 6 números y no empezar con 0");return}if(n!==r2){msg("Los dos PIN nuevos no coinciden");return}
+try{await busy(call("cambiarPin",TOKEN,a,n));PIN_TMP="";toast("Tu PIN quedó guardado");view="inicio";await busy(cargar())}catch(x){}return}
+if(id==="out"){try{await call("salir",TOKEN)}catch(x){}salirLocal();return}
+if(id==="back"||id==="home"){if(D){view="inicio";render()}return}
+if(t.closest("#r-duebig")){const i=$("r-due");try{i.showPicker()}catch(x){i.focus();i.click()}return}
+const g=t.closest("[data-go]");if(g){const gid=g.dataset.go;if(gid==="cobrar"||gid==="reporte"||gid==="medicos"){view=gid;render();return}view="trabajos";render();const el=document.getElementById(gid);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay trabajos en esa sección");return}
+if(id==="r-save"){const o=readR(),m=faltan(o);$("r-msg").innerHTML=m.length?`<div class="warn">${m.map(esc).join("<br>")}</div>`:"";if(m.length)return;
+try{const r=await busy(call("recibir",TOKEN,o));toast(`Folio ${r.folio} guardado y agendado`);view="trabajos";await busy(cargar());const nw=D.w.find(x=>x.f===+r.folio);if(nw)verFicha(fichaRecepcion(nw),`<p class="hint">Folio <b>${r.folio}</b> guardado y agendado. Anótalo en la nota del trabajo.${r.recibo?" Recibo del anticipo: <b>"+esc(r.recibo)+"</b>.":""}</p>`);else modal(`<h2>Folio ${r.folio}</h2><p>Guardado y agendado.</p><button class="btn main" data-close>Listo</button>`)}catch(x){}return}
+if(id==="c-save"){const dn=$("c-dent").value,m=+$("c-monto").value||0,fo=$("c-forma").value;if(!m){toast("Escribe el monto");return}if(!reparto(dn,m).out.length){toast("No hay saldo por cobrar");return}
+try{const r=await busy(call("cobrar",TOKEN,dn,m,fo));const tx=ticket(r,dn,{EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"}[fo],m);await cargar();modal(`<h2>Recibo ${esc(r.recibo)}</h2><div class="ticket">${esc(tx)}</div><div class="acts"><button class="btn main" id="f-pago">Ficha para el doctor</button><button class="btn" id="share">Compartir / imprimir</button><button class="btn" id="copy">Copiar</button><button class="btn" data-close>Listo</button></div>`);V.tx=tx;V.pago=fichaPago(r,dn,{EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"}[fo],m)}catch(x){}return}
+if(id==="f-pago"){verFicha(V.pago);return}
+if(id==="f-share"){shareFicha();return}
+if(id==="f-wa"){window.open("https://wa.me/"+V.ficha.num,"_blank");return}
+if(id==="share"){try{await navigator.share({text:V.tx})}catch(x){toast("Este celular no deja compartir desde aquí: usa Copiar")}return}
+if(id==="copy"){try{await navigator.clipboard.writeText(V.tx);toast("Copiado")}catch(x){toast("No se pudo copiar")}return}
+const a=t.closest("[data-a]");if(a){const w=D.w.find(x=>x.f===+a.dataset.f);V.cur=w;
+if(a.dataset.a==="ent")modal(`<h2>Entregar ${w.f}</h2><p class="hint">${esc(w.d)} · ${esc(corto(w.p))} · ${saldo(w)>0?"queda debiendo "+$$(saldo(w)):"sin saldo"}</p><label for="e-q">¿Quién lo recibió?</label><input class="in" id="e-q" placeholder="Dra. o asistente"><label for="e-foto">Foto de la entrega</label><input class="in" id="e-foto" type="file" accept="image/*"><div id="e-img"></div><button class="btn main" id="e-ok" style="margin-top:14px">Marcar entregado</button>`);
+if(a.dataset.a==="sb")modal(`<h2>Stand-by ${w.f}</h2><label for="s-fase">¿En qué fase se quedó?</label><input class="in" id="s-fase" placeholder="Ej. cofia colada"><label for="s-inv">¿Cuánto lleva invertido? $</label><input class="in" id="s-inv" type="number" min="0" inputmode="numeric"><label for="s-esp">¿Qué se está esperando?</label><input class="in" id="s-esp" placeholder="Ej. que regrese el paciente"><p class="hint">No se le cobra al dentista: sale de su cuenta y queda en espera.</p><button class="btn main" id="s-ok" style="margin-top:10px">Poner en stand-by</button>`);
+if(a.dataset.a==="ficha"){verFicha(w.est==="Entregado"?fichaEntrega(w):fichaRecepcion(w));return}
+if(a.dataset.a==="react"){try{await busy(call("reactivar",TOKEN,w.f));toast("Reactivado");await cargar()}catch(x){}}return}
+if(id==="e-ok"){const q=$("e-q").value.trim();if(!q){toast("¿Quién lo recibió?");return}const f=await foto($("e-foto").files[0]);try{const fo=V.cur.f;await busy(call("entregar",TOKEN,fo,q,f));close();toast("Entregado");await busy(cargar());const nw=D.w.find(x=>x.f===fo);if(nw)verFicha(fichaEntrega(nw))}catch(x){}return}
+if(id==="s-ok"){const fa=$("s-fase").value.trim(),es=$("s-esp").value.trim();if(!fa||!es){toast("Escribe la fase y qué se espera");return}try{await busy(call("standby",TOKEN,V.cur.f,fa,+$("s-inv").value||0,es));close();toast("En stand-by");await cargar()}catch(x){}return}
+if(id==="g-save"){const m=+$("g-monto").value||0;if(!m){toast("Escribe el monto");return}const f=await foto($("g-foto").files[0]);try{await busy(call("gasto",TOKEN,{fecha:$("g-fecha").value||hoy(),monto:m,con:$("g-con").value,det:$("g-det").value.trim(),con2:$("g-pago").value},f));toast("Gasto guardado");await cargar()}catch(x){}return}
+const md=t.closest("[data-med]");if(md){medForm(D.med.find(m=>m.row===+md.dataset.med));return}
+if(id==="m-save"){const o={row:t.dataset.row,n:$("m-n").value.trim(),ced:$("m-ced").value.trim(),wa:$("m-wa").value.trim(),tel:$("m-tel").value.trim(),mail:$("m-mail").value.trim(),clinica:$("m-cli").value.trim(),dir:$("m-dir").value.trim(),col:$("m-col").value.trim(),recep:$("m-recep").value,hor:$("m-hor").value.trim(),quien:$("m-quien").value.trim(),tipo:$("m-tipo").value,notas:$("m-notas").value.trim()};
+if(o.n.split(/\s+/).length<2){toast("Escribe el nombre completo");return}try{const n=await busy(call("guardarMedico",TOKEN,o));close();toast("Médico guardado");await cargar();if(V.desdeRecibir&&!o.row){V.desdeRecibir=false;V.nuevoMed=n;view="recibir";render();V.nuevoMed=null}}catch(x){}return}
+const ok=t.closest("[data-ok]");if(ok){try{await busy(call("revisarGasto",TOKEN,+ok.dataset.ok));await cargar()}catch(x){}return}
+const rm=t.closest("[data-reem]");if(rm){try{await busy(call("reembolso",TOKEN,+rm.dataset.g,rm.dataset.reem));await cargar()}catch(x){}return}
+const pr=t.closest("[data-pagr]");if(pr){try{await busy(call("pagarReembolso",TOKEN,+pr.dataset.pagr));toast("Reembolso registrado");await cargar()}catch(x){}return}
+const cu=t.closest("[data-corte]");if(cu){try{await busy(call("cerrarCorte",TOKEN,cu.dataset.corte));toast("Corte registrado");await cargar()}catch(x){}return}
+});
+
+/* ---------- verificación pública (?v=CODIGO) ---------- */
+async function verPublico(code){$("nav").hidden=true;$("usr").innerHTML="";$("screen").innerHTML='<p class="hint" style="margin-top:30px">Consultando la bitácora…</p>';
+let r;try{r=await api("verificar",code)}catch(e){$("screen").innerHTML=`<div class="warn" style="margin-top:20px">${esc(e.message)}</div>`;return}
+const box=(c,b,t)=>`<div style="border-radius:14px;padding:14px 16px;margin:18px 0 14px;background:${c};border:2px solid ${b}">${t}</div>`;
+let h=r.estado==="NO"?box("#fde2df","var(--red)",`<b style="font-size:19px">✖ Este comprobante no existe</b><p style="margin:6px 0 0">El código <b>${esc(r.code)}</b> no está registrado en Optimus-Odeika. No es un comprobante válido.</p>`)
+:(r.estado==="OK"?box("#d9f2e6","var(--teal)",`<b style="font-size:19px">✔ Comprobante auténtico</b><p style="margin:6px 0 0">Estos son los datos registrados en la bitácora del laboratorio. Compáralos con la imagen: si algo no coincide, la imagen fue alterada.</p>`)
+:box("#fde2df","var(--red)",`<b style="font-size:19px">⚠ Comprobante cancelado</b><p style="margin:6px 0 0">${esc(r.nota||"Este comprobante ya no es válido.")}</p>`))
++`<table class="acct" style="background:#fff;border-radius:14px">${r.filas.map(([a,b])=>`<tr><td style="color:var(--mut)">${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join("")}</table>`;
+$("screen").innerHTML=`<h2 style="margin-top:22px">Verificación de comprobante</h2>`+h+`<p class="hint" style="text-align:center">Consultado el ${esc(r.consultado||"")}</p>`}
+
+/* ---------- arranque ---------- */
+const VCODE=new URLSearchParams(location.search).get("v");
+if(VCODE){verPublico(VCODE)}else{
+try{TOKEN=localStorage.getItem("labTok")}catch(x){}
+if(TOKEN){busy(cargar()).catch(e=>{if(!/CREA_PIN/.test((e&&e.message)||""))salirLocal()})}else login();}
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
