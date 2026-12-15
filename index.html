@@ -168,9 +168,9 @@ ${w.tarde?`<div class="l3" style="color:var(--red)">⚠ ${esc(w.tarde)}</div>`:"
 /* ---------- pantallas ---------- */
 const V={};
 V.inicio=()=>{const t=hoy(),act=D.w.filter(w=>w.est!=="Entregado"&&enCuenta(w)),hoyL=act.filter(w=>w.due===t),late=act.filter(w=>w.due&&w.due<t);
-const debe=D.w.filter(enCuenta).reduce((a,w)=>a+Math.max(saldo(w)||0,0),0),isaacT=D.pg.filter(p=>!p.isaac).reduce((a,p)=>a+p.monto,0);
+const debe=D.w.filter(enCuenta).reduce((a,w)=>a+Math.max(saldo(w)||0,0),0),debeC=D.w.filter(w=>enCuenta(w)&&ctaDe(w.d)).reduce((a,w)=>a+Math.max(saldo(w)||0,0),0),isaacT=D.pg.filter(p=>!p.isaac).reduce((a,p)=>a+p.monto,0);
 return`<h2>Hola, ${esc(D.yo.n)}</h2><div class="today">${largo(t)}</div>
-<div class="tiles"><button class="tile" data-go="sec-hoy"><b>${hoyL.length}</b><span>entregas hoy</span></button><button class="tile ${late.length?"hot":""}" data-go="sec-late"><b>${late.length}</b><span>atrasados</span></button><button class="tile" data-go="sec-proc"><b>${act.length}</b><span>en proceso</span></button><button class="tile" data-go="sec-wait"><b>${D.w.filter(w=>!enCuenta(w)).length}</b><span>en espera</span></button><button class="tile" data-go="cobrar"><b class="money">${$$(debe)}</b><span>por cobrar</span></button><button class="tile" data-go="reporte"><b class="money">${$$(isa()?isaacT:corte(D.yo.c).dar)}</b><span>${isa()?"falta que te entreguen":"tienes que darle a Isaac"}</span></button></div>
+<div class="tiles"><button class="tile" data-go="sec-hoy"><b>${hoyL.length}</b><span>entregas hoy</span></button><button class="tile ${late.length?"hot":""}" data-go="sec-late"><b>${late.length}</b><span>atrasados</span></button><button class="tile" data-go="sec-proc"><b>${act.length}</b><span>en proceso</span></button><button class="tile" data-go="sec-wait"><b>${D.w.filter(w=>!enCuenta(w)).length}</b><span>en espera</span></button><button class="tile" data-go="cobrar"><b class="money">${$$(debe)}</b><span>por cobrar${debeC?` · ${$$(debeC)} en cuentas de grupo`:""}</span></button><button class="tile" data-go="reporte"><b class="money">${$$(isa()?isaacT:corte(D.yo.c).dar)}</b><span>${isa()?"falta que te entreguen":"tienes que darle a Isaac"}</span></button></div>
 <button class="btn" data-go="medicos" style="width:100%;margin-bottom:4px">Médicos (${D.med.length}) · dar de alta o ver datos</button>
 ${calHTML()}<div class="grp"><span>Ruta de hoy</span><span class="dt">${ddmm(t)}</span></div>${hoyL.map(card).join("")||'<p class="hint">No hay entregas para hoy.</p>'}`};
 
@@ -208,11 +208,11 @@ V.recibir=()=>`<h2>Recibir trabajo</h2><div class="today">El folio sale solo al 
 <label for="r-notas">Notas de este trabajo (opcional)</label><input class="in" id="r-notas">
 <button class="btn" id="r-add" style="margin-top:12px;width:100%">+ Agregar otro trabajo de este paciente</button>
 <div id="r-lista">${listaR()}</div>
-<div class="row2"><div><label for="r-ant">Anticipo total $</label><input class="in" id="r-ant" type="number" min="0" inputmode="numeric"></div><div><label for="r-forma">Forma</label><select class="in" id="r-forma"><option value="EFE">Efectivo</option><option value="TR">Transferencia</option><option value="TA">Tarjeta</option></select></div></div>
-<p class="hint">Si son varios trabajos, el anticipo se reparte solo empezando por el primero.</p>
+<div id="r-ctamsg"></div><div class="row2" id="r-antbox"><div><label for="r-ant">Anticipo total $</label><input class="in" id="r-ant" type="number" min="0" inputmode="numeric"></div><div><label for="r-forma">Forma</label><select class="in" id="r-forma"><option value="EFE">Efectivo</option><option value="TR">Transferencia</option><option value="TA">Tarjeta</option></select></div></div>
+<p class="hint" id="r-anthint">Si son varios trabajos, el anticipo se reparte solo empezando por el primero.</p>
 <div id="r-msg"></div><button class="btn main" id="r-save" style="margin-top:14px">Guardar y agendar</button>`;
 
-V.cobrar=()=>`<h2>Cobrar</h2><label for="c-dent">Dentista</label><select class="in" id="c-dent"><option value="">Elige…</option>${D.dent.map(d=>`<option ${d===V.cd?"selected":""}>${esc(d)}</option>`).join("")}</select><div id="c-acct"></div>`;
+V.cobrar=()=>`<h2>Cobrar</h2><label for="c-dent">Dentista o cuenta de grupo</label><select class="in" id="c-dent"><option value="">Elige…</option>${(D.ctas||[]).length?`<optgroup label="Cuentas de grupo">${D.ctas.map(c=>`<option value="CTA:${esc(c.n)}" ${"CTA:"+c.n===V.cd?"selected":""}>Cuenta ${esc(c.n)}${c.resp?" ("+esc(c.resp)+")":""}</option>`).join("")}</optgroup><optgroup label="Dentistas">`:""}${D.dent.filter(d=>!ctaDe(d)).map(d=>`<option ${d===V.cd?"selected":""}>${esc(d)}</option>`).join("")}${(D.ctas||[]).length?"</optgroup>":""}</select><div id="c-acct"></div>`;
 
 V.trabajos=()=>{const t=hoy(),act=D.w.filter(w=>w.est!=="Entregado"&&enCuenta(w)),late=act.filter(w=>w.due&&w.due<t),fechas=[...new Set(act.filter(w=>w.due&&w.due>=t).map(w=>w.due))].sort();
 if(V.tmode==="rec")return `<h2 id="sec-proc">Trabajos</h2>${segT()}`+recView();
@@ -243,7 +243,7 @@ r.innerHTML=`<div class="grp"><span>Resultados</span><span>${ws.length}</span></
 V.medicos=()=>`<h2>Médicos</h2><button class="btn main" data-med="">+ Dar de alta médico nuevo</button><input class="in" id="m-bus" placeholder="Buscar por nombre" style="margin-top:12px">
 <div id="m-lista">${medLista("")}</div>`;
 function medLista(q){q=q.toLowerCase();return D.med.filter(m=>m.n.toLowerCase().includes(q)).map(m=>`<div class="card"><div class="l1"><span>C.D. ${esc(m.n)}</span><span class="money">${m.debe>0?"Debe "+$$(m.debe):""}</span></div>
-<div class="l2">${[m.clinica,m.dir,m.col].filter(Boolean).map(esc).join(" · ")||"Sin dirección"}</div>
+<div class="l2">${m.cta?"<b>Cuenta "+esc(m.cta)+"</b> · ":""}${[m.clinica,m.dir,m.col].filter(Boolean).map(esc).join(" · ")||"Sin dirección"}</div>
 <div class="l3">${m.wa||m.tel?"WhatsApp "+esc(m.wa||m.tel):"Sin teléfono"}${m.recep?" · Entregar en recepción: "+esc(m.recep):""}${m.hor?" · "+esc(m.hor):""}${m.ced?" · Cédula "+esc(m.ced):""}</div>
 ${!m.wa&&!m.tel||!m.dir?'<div class="l3" style="color:var(--red)">Faltan datos para la logística</div>':""}<div class="acts"><button class="btn sm" data-med="${m.row}">Ver y editar</button></div></div>`).join("")||'<p class="hint">No hay médicos con ese nombre.</p>'}
 function medForm(m){m=m||{};const f=(id,lab,v,ex)=>`<label for="${id}">${lab}</label><input class="in" id="${id}" value="${esc(v||"")}" ${ex||""}>`;
@@ -253,6 +253,7 @@ ${f("m-cli","Consultorio o clínica",m.clinica)}${f("m-dir","Dirección (calle y
 <label for="m-recep">¿Se le entrega en recepción?</label><select class="in" id="m-recep"><option value="">Sin dato</option><option ${m.recep==="Sí"?"selected":""}>Sí</option><option ${m.recep==="No"?"selected":""}>No</option></select>
 ${f("m-hor","Horario para entregar",m.hor,'placeholder="Ej. lun a vie de 10 a 18 h"')}${f("m-quien","Quién recibe",m.quien,'placeholder="Ej. asistente Laura"')}
 <label for="m-tipo">Tipo de cliente</label><select class="in" id="m-tipo"><option value="">Sin dato</option><option ${m.tipo==="Nuevo"?"selected":""}>Nuevo</option><option ${m.tipo==="Frecuente"?"selected":""}>Frecuente</option></select><p class="hint">Clientes nuevos: anticipo mínimo del 50%.</p>
+<label for="m-cta">Cuenta de grupo</label><select class="in" id="m-cta"><option value="">Ninguna (paga cada trabajo)</option>${(D.ctas||[]).map(c=>`<option ${m.cta===c.n?"selected":""}>${esc(c.n)}</option>`).join("")}</select><p class="hint">Si es de un grupo, sus trabajos se suman a esa cuenta y no se pide anticipo.</p>
 ${f("m-notas","Notas",m.notas)}<button class="btn main" id="m-save" data-row="${m.row||""}" style="margin-top:14px">Guardar médico</button>`)}
 const CONC=["Gasolina moto","Material","Porcelana Don Memo","Colado externo","Envío / Uber","Mantenimiento moto","Otro"];
 const PAGO={LAB:"Efectivo del laboratorio",PROPIO:"Dinero propio (se le regresa)",TR:"Transferencia",TA:"Tarjeta"};
@@ -285,7 +286,7 @@ return h};
 
 function render(){if(!D){login();return}$("nav").hidden=false;$("usr").innerHTML=`${esc(D.yo.n)}<button class="out" id="mypin">PIN</button><button class="out" id="out">Salir</button>`;
 $("screen").innerHTML=(view!=="inicio"?`<button class="back" id="back">← Inicio</button>`:"")+V[view]();
-for(const b of $("nav").children)b.setAttribute("aria-current",b.dataset.v===view);if(view==="trabajos"&&V.q)buscar(V.q);window.scrollTo(0,0);if(view==="cobrar"&&V.cd)acct()}
+for(const b of $("nav").children)b.setAttribute("aria-current",b.dataset.v===view);if(view==="trabajos"&&V.q)buscar(V.q);window.scrollTo(0,0);if(view==="cobrar")acct();if(view==="recibir")ctaR()}
 
 /* ---------- recibir: fechas ---------- */
 const recD=()=>$("r-rec")?.value||hoy();
@@ -298,25 +299,29 @@ const jh=()=>{const n=(V.items||[]).length;return n?"Trabajo "+"ABCDEFGH"[n]+" d
 function listaR(){const it=V.items||[];if(!it.length)return"";const tot=it.reduce((a,j)=>a+(j.precio||0),0);
 return`<div class="grp"><span>Trabajos de este paciente</span><span>${it.length}</span></div>`+it.map((j,i)=>`<div class="card"><div class="l1"><span>${"ABCDEFGH"[i]} · ${esc(j.otro||j.tipo)}${j.u?" ×"+j.u:""}</span><span class="money">${$$(j.precio||0)}</span></div><div class="l3">Entrega <strong>${largo(j.due)}</strong>${j.notas?" · "+esc(j.notas):""}</div><div class="acts"><button class="btn sm" data-rmj="${i}">Quitar</button></div></div>`).join("")+`<p class="hint">Suma: ${$$(tot)}. ${"Llena arriba el siguiente trabajo o guarda."}</p>`}
 function limpiaJ(){$("r-tipo").value="";$("r-otro").hidden=true;$("r-otron").value="";$("r-u").value=1;$("r-precio").value="";$("r-dias").value="";$("r-due").value="";$("r-notas").value="";bigDue()}
-function readR(){const j=readJ(),jobs=[...(V.items||[])];if(!jVacio(j)||!jobs.length)jobs.push(j);return{rec:recD(),dent:$("r-dent").value,pac:$("r-pac").value.trim(),jobs,ant:+$("r-ant").value||0,forma:$("r-forma").value}}
+function readR(){const j=readJ(),jobs=[...(V.items||[])];if(!jVacio(j)||!jobs.length)jobs.push(j);return{rec:recD(),dent:$("r-dent").value,pac:$("r-pac").value.trim(),jobs,ant:ctaDe($("r-dent").value)?0:(+$("r-ant").value||0),forma:$("r-forma").value}}
 function faltan(o){const m=[];if(!o.dent)m.push("Elige el dentista.");if(!o.pac)m.push("Escribe el paciente.");else if(o.pac.split(/\s+/).length<2)m.push("Falta el apellido del paciente.");
 const many=o.jobs.length>1;o.jobs.forEach((j,i)=>m.push(...faltaJ(j,many?"Trabajo "+"ABCDEFGH"[i]:"")));if(o.jobs.length>8)m.push("Máximo 8 trabajos por folio.");
 const tot=o.jobs.reduce((a,j)=>a+(j.precio||0),0);if(o.ant>tot)m.push("El anticipo es mayor que el total de los trabajos.");return m}
 
+function ctaR(){if(!$("r-antbox"))return;const c=ctaDe($("r-dent").value);$("r-antbox").style.display=c?"none":"";$("r-anthint").style.display=c?"none":"";
+$("r-ctamsg").innerHTML=c?`<div class="warn" style="background:#e6f4f2;color:#0A2A2A;border-color:#1A7F7A">Este doctor es de la <b>cuenta ${esc(c)}</b>: no se pide anticipo, el trabajo se suma a la cuenta${respCta(c)?" de C.D. "+esc(respCta(c)):""}.</div>`:""}
+
 /* ---------- cobrar ---------- */
-function reparto(dn,monto){const ws=D.w.filter(w=>w.d===dn&&enCuenta(w)&&w.precio!=null&&saldo(w)>0).sort((a,b)=>a.rec.localeCompare(b.rec)||String(a.f).localeCompare(String(b.f),undefined,{numeric:true}));let r=monto;const out=[];for(const w of ws){if(r<=0)break;const x=Math.min(r,saldo(w));out.push([w,x]);r-=x}return{out,sobra:r}}
-function acct(){const dn=$("c-dent").value;V.cd=dn;if(!dn){$("c-acct").innerHTML="";return}const sc=D.w.filter(w=>w.d===dn),pc=sc.filter(w=>enCuenta(w)&&w.est!=="Entregado"||enCuenta(w)&&saldo(w)>0),es=sc.filter(w=>!enCuenta(w));
+function reparto(dn,monto){const ds=docsSel(dn),ws=D.w.filter(w=>ds.includes(w.d)&&enCuenta(w)&&w.precio!=null&&saldo(w)>0).sort((a,b)=>a.rec.localeCompare(b.rec)||String(a.f).localeCompare(String(b.f),undefined,{numeric:true}));let r=monto;const out=[];for(const w of ws){if(r<=0)break;const x=Math.min(r,saldo(w));out.push([w,x]);r-=x}return{out,sobra:r}}
+function acct(){const dn=$("c-dent").value;V.cd=dn;if(!dn){$("c-acct").innerHTML=(D.ctas||[]).map(c=>`<div class="card"><div class="l1"><span>Cuenta ${esc(c.n)}</span><span class="money">Debe ${$$(debeDe(docsCta(c.n)))}</span></div><div class="l3">Paga: C.D. ${esc(c.resp||"—")} · ${docsCta(c.n).map(esc).join(", ")}</div></div>`).join("");return}
+const esC=dn.startsWith("CTA:"),cn=esC?dn.slice(4):"",ds=docsSel(dn),sc=D.w.filter(w=>ds.includes(w.d)),pc=sc.filter(w=>enCuenta(w)&&w.est!=="Entregado"||enCuenta(w)&&saldo(w)>0),es=sc.filter(w=>!enCuenta(w));
 const tot=pc.reduce((a,w)=>a+(w.precio||0),0),pag=pc.reduce((a,w)=>a+pagado(w.f),0);
-$("c-acct").innerHTML=`<div class="grp"><span>Por cobrar</span><span>${pc.length}</span></div><table class="acct">${pc.map(w=>`<tr><td>${w.f} · ${esc(w.k)} · ${esc(corto(w.p))}</td><td class="money">${w.precio==null?"sin precio":$$(w.precio)}</td></tr>`).join("")}
+$("c-acct").innerHTML=`${esC?`<p class="hint">Paga: <b>C.D. ${esc(respCta(cn)||"—")}</b> · Doctores: ${ds.map(esc).join(", ")}</p>`:""}<div class="grp"><span>Por cobrar</span><span>${pc.length}</span></div><table class="acct">${pc.map(w=>`<tr><td>${w.f} · ${esc(w.k)} · ${esc(corto(w.p))}${esC?" · <b>"+esc(w.d)+"</b>":""}</td><td class="money">${w.precio==null?"sin precio":$$(w.precio)}</td></tr>`).join("")}
 <tr class="tot"><td>Total de trabajos</td><td class="money">${$$(tot)}</td></tr><tr class="tot"><td>Pagado</td><td class="money">${$$(pag)}</td></tr><tr class="debe"><td>Debe</td><td class="money">${$$(tot-pag)}</td></tr></table>
 ${pc.some(w=>w.precio==null)?'<div class="warn">Hay trabajos sin precio: no suman hasta que se les ponga.</div>':""}
 ${es.length?`<div class="grp wait"><span>En espera, no se cobra</span><span>${es.length}</span></div><table class="acct">${es.map(w=>`<tr><td>${w.f} · ${esc(w.k||"Presupuesto")} · ${esc(w.est)}</td><td class="money">${w.precio==null?"":$$(w.precio)}</td></tr>`).join("")}</table>`:""}
 <div class="row2"><div><label for="c-monto">Recibe $</label><input class="in" id="c-monto" type="number" min="1" inputmode="numeric"></div><div><label for="c-forma">Forma</label><select class="in" id="c-forma"><option value="EFE">Efectivo</option><option value="TR">Transferencia</option><option value="TA">Tarjeta</option></select></div></div>
-<div id="c-rep"></div><button class="btn main" id="c-save" style="margin-top:14px">Cobrar y hacer recibo</button>`;rep()}
+${esC?`<label for="c-dio">¿Quién lo dio?</label><input class="in" id="c-dio" placeholder="Ej. Toño, Lupita, Miguel">`:""}<div id="c-rep"></div><button class="btn main" id="c-save" style="margin-top:14px">${esC?"Registrar abono y hacer recibo":"Cobrar y hacer recibo"}</button>${esC?`<button class="btn" id="f-cta" style="margin-top:10px;width:100%">Estado de cuenta para C.D. ${esc(respCta(cn)||"responsable")}</button>`:""}`;rep()}
 function rep(){const m=+$("c-monto")?.value||0;if(!$("c-rep"))return;if(!m){$("c-rep").innerHTML='<p class="hint">El dinero se reparte solo, empezando por el trabajo más viejo.</p>';return}const{out,sobra}=reparto($("c-dent").value,m);
 $("c-rep").innerHTML=`<label>Se aplica así</label><table class="acct">${out.map(([w,x])=>`<tr><td>${w.f} · ${esc(w.k)} · queda ${$$(saldo(w)-x)}</td><td class="money">${$$(x)}</td></tr>`).join("")}</table>${sobra>0?`<div class="warn">Sobran ${$$(sobra)}: quedaría como saldo a favor.</div>`:""}`}
 function ticket(r,dn,forma,monto){const L=s=>String(s).slice(0,24).padEnd(24),R=s=>String(s).padStart(10);const n=new Date();
-return["OPTIMUS-ODEIKA","LABORATORIO DENTAL","RECIBO "+r.recibo,ddmm(hoy())+"/"+n.getFullYear()+" "+pad(n.getHours())+":"+pad(n.getMinutes())+"  Cobró: "+r.cobro,"","C.D. "+dn,"-".repeat(34),...r.out.filter(x=>x.f).map(x=>L(x.f+" "+x.k+" "+(x.p||""))+R($$(x.x))),"-".repeat(34),L("Recibido "+forma)+R($$(monto)),L("Saldo anterior")+R($$(r.antes)),L("DEBE AHORA")+R($$(r.debe)),...r.out.filter(x=>x.favor).map(x=>L("A favor")+R($$(x.favor))),"","Gracias"].join("\n")}
+return["OPTIMUS-ODEIKA","LABORATORIO DENTAL","RECIBO "+r.recibo,ddmm(hoy())+"/"+n.getFullYear()+" "+pad(n.getHours())+":"+pad(n.getMinutes())+"  Cobró: "+r.cobro,"",lbl(dn),...(r.dio?["Lo dio: "+r.dio]:[]),"-".repeat(34),...r.out.filter(x=>x.f).map(x=>L(x.f+" "+x.k+" "+(x.p||""))+R($$(x.x))),"-".repeat(34),L("Recibido "+forma)+R($$(monto)),L("Saldo anterior")+R($$(r.antes)),L("DEBE AHORA")+R($$(r.debe)),...r.out.filter(x=>x.favor).map(x=>L("A favor")+R($$(x.favor))),"","Gracias"].join("\n")}
 
 /* ---------- ficha imagen para el doctor ---------- */
 const MARK=new Image();MARK.src="logo-mark.jpg";
@@ -327,6 +332,12 @@ const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","di
 const fLarga=s=>s?DIAS[pd(s).getDay()]+" "+s.slice(8)+" "+MES[+s.slice(5,7)-1]+" "+s.slice(0,4):"—";
 const ahoraTxt=()=>{const n=new Date();return fLarga(hoy())+" · "+pad(n.getHours())+":"+pad(n.getMinutes())};
 function medDe(n){return (D?.med||[]).find(m=>m.n===n)}
+const ctaDe=n=>medDe(n)?.cta||"";
+const docsCta=c=>(D.med||[]).filter(m=>m.cta===c).map(m=>m.n);
+const docsSel=v=>String(v).startsWith("CTA:")?docsCta(v.slice(4)):[v];
+const respCta=c=>(D.ctas||[]).find(x=>x.n===c)?.resp||"";
+const lbl=dn=>String(dn).startsWith("CTA:")?"Cuenta "+dn.slice(4):"C.D. "+dn;
+const debeDe=docs=>D.w.filter(w=>docs.includes(w.d)&&enCuenta(w)).reduce((a,w)=>a+Math.max(saldo(w)||0,0),0);
 function waNum(n){let x=String(n||"").replace(/\D/g,"");if(x.length===10)x="52"+x;return x.length>=12?x:""}
 function fichaPNG(o){const W=1080,P=64,c=document.createElement("canvas"),g=c.getContext("2d");
 const F=(w,sz)=>`${w} ${sz}px -apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
@@ -364,9 +375,14 @@ return{tipo:"Recepción",ref:base,num:"Folio "+base,titulo:"COMPROBANTE DE RECEP
 {l:"Importe total",v:sinP?$$(tot)+" + por cotizar":$$(tot)},{l:"Anticipo",v:$$(pg)},{l:"Saldo",v:$$(tot-pg)+(sinP?" + por cotizar":""),big:1,c:tot-pg>0?"#d93a2b":"#1A7F7A"},{sep:1},{l:"Recibió",v:NOM(w.por)||"—"}],
 tabla:ws.map(x=>[x.f+" · "+(x.kn||x.k||"Presupuesto")+(x.u?" × "+x.u:""),x.precio==null?"Por cotizar":$$(x.precio),"Entrega: "+fLarga(x.due)]),
 pie:"Conserve este comprobante · Folio "+base}}
-function fichaPago(r,dn,forma,monto){return{tipo:"Pago",ref:r.recibo,num:r.recibo,titulo:"RECIBO DE PAGO",doc:dn,rows:[{l:"Doctor(a)",v:"C.D. "+dn},{l:"Forma de pago",v:forma},{l:"Recibimos",v:$$(monto),big:1,c:"#1A7F7A"},{l:"Cobró",v:r.cobro},{sep:1}],
-tabla:[...r.out.filter(x=>x.f).map(x=>["Folio "+x.f+" · "+(x.k||"")+" · "+(x.p||""),$$(x.x)]),...r.out.filter(x=>x.favor).map(x=>["Saldo a favor",$$(x.favor)])],
+function fichaPago(r,dn,forma,monto){const cc=String(dn).startsWith("CTA:")?dn.slice(4):"";return{tipo:"Pago",ref:r.recibo,num:r.recibo,titulo:cc?"RECIBO DE ABONO A CUENTA":"RECIBO DE PAGO",doc:cc?respCta(cc):dn,rows:[cc?{l:"Cuenta",v:cc}:{l:"Doctor(a)",v:"C.D. "+dn},...(cc&&r.dio?[{l:"Lo dio",v:r.dio}]:[]),{l:"Forma de pago",v:forma},{l:"Recibimos",v:$$(monto),big:1,c:"#1A7F7A"},{l:"Cobró",v:r.cobro},{sep:1}],
+tabla:[...r.out.filter(x=>x.f).map(x=>["Folio "+x.f+" · "+(x.k||"")+" · "+(x.p||""),$$(x.x),cc?"C.D. "+((D.w.find(w=>String(w.f)===String(x.f))||{}).d||""):""]),...r.out.filter(x=>x.favor).map(x=>["Saldo a favor",$$(x.favor)])],
 pie:"Saldo anterior "+$$(r.antes)+"  ·  Saldo actual "+$$(r.debe)}}
+function fichaCuenta(c){const ds=docsCta(c),pend=D.w.filter(w=>ds.includes(w.d)&&enCuenta(w)&&(w.precio==null||saldo(w)>0)).sort((a,b)=>a.d.localeCompare(b.d)||a.rec.localeCompare(b.rec)),debe=pend.reduce((a,w)=>a+(w.precio==null?0:saldo(w)),0),sinP=pend.filter(w=>w.precio==null).length;
+const fs=new Set(D.w.filter(w=>ds.includes(w.d)).map(w=>String(w.f))),ab={};D.pg.filter(p=>fs.has(String(p.f))).forEach(p=>{const k=p.rec||p.fecha;ab[k]=ab[k]||{fecha:p.fecha,m:0};ab[k].m+=p.monto});const abs=Object.values(ab).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,4);
+return{tipo:"Cuenta",ref:c,num:"",titulo:"ESTADO DE CUENTA",doc:respCta(c),rows:[{l:"Cuenta",v:c},{l:"Responsable",v:"C.D. "+(respCta(c)||"—")},{l:"Fecha",v:fLarga(hoy())},{sep:1},{l:"Trabajos pendientes",v:String(pend.length)},{l:"Saldo total",v:$$(debe)+(sinP?" + "+sinP+" por cotizar":""),big:1,c:debe>0?"#d93a2b":"#1A7F7A"}],
+tabla:pend.map(w=>["C.D. "+w.d+" · Folio "+w.f,w.precio==null?"por cotizar":$$(saldo(w)),(w.kn||w.k||"")+(w.u?" ×"+w.u:"")+" · "+(w.p||"")+" · recibido "+ddmm(w.rec)]),
+pie:abs.length?"Últimos abonos: "+abs.map(a=>ddmm(a.fecha)+" "+$$(a.m)).join(" · "):"Sin abonos registrados"}}
 function fichaEntrega(w){const s=saldo(w);return{tipo:"Entrega",ref:w.f,num:"Folio "+w.f,titulo:"COMPROBANTE DE ENTREGA",doc:w.d,rows:[
 {l:"Doctor(a)",v:"C.D. "+w.d},{l:"Paciente",v:w.p||"—"},{l:"Trabajo",v:(w.kn||w.k||"")+(w.u?" × "+w.u:"")},{sep:1},
 {l:"Entregado",v:w.ent?fLarga(w.ent.fecha):fLarga(hoy()),big:1,c:"#1A7F7A"},{l:"Recibió",v:w.ent?.quien||"—"},{sep:1},
@@ -406,6 +422,7 @@ if(id==="r-rec"){let v=e.target.value;if(!v||v>hoy()){e.target.value=v=hoy();toa
 if(id==="r-due"){const v=e.target.value;if(v){const n=countWD(recD(),v);$("r-dias").value=n;const w=pd(v).getDay(),c=catN($("r-tipo").value);bigDue((habil(w,MODO)?"":"Ojo: ese día no es hábil. ")+`Son ${n} días hábiles`+(c&&c.d&&c.d!==n?` (el estándar son ${c.d}).`:"."))}else bigDue()}
 if(id==="c-dent")acct();
 if(id==="r-dent"&&e.target.value==="__NUEVO"){e.target.value="";V.desdeRecibir=true;medForm()}
+if(id==="r-dent")ctaR();
 if(id==="g-foto"&&e.target.files[0])$("g-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Ticket" style="max-width:100%;border-radius:12px;margin-top:8px">`;
 if(id==="e-foto"&&e.target.files[0])$("e-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Entrega" style="max-width:100%;border-radius:12px;margin-top:8px">`});
 $("sheet").addEventListener("change",e=>{if(e.target.id==="e-foto"&&e.target.files[0])$("e-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Entrega" style="max-width:100%;border-radius:12px;margin-top:8px">`});
@@ -433,8 +450,10 @@ const rmj=t.closest("[data-rmj]");if(rmj){V.items.splice(+rmj.dataset.rmj,1);$("
 if(id==="r-save"){const o=readR(),m=faltan(o);$("r-msg").innerHTML=m.length?`<div class="warn">${m.map(esc).join("<br>")}</div>`:"";if(m.length)return;
 try{const r=await busy(call("recibir",TOKEN,o));toast(`Folio ${r.folio} guardado y agendado`);view="trabajos";await busy(cargar());V.items=[];const nw=D.w.find(x=>String(x.f)===String(r.keys?r.keys[0]:r.folio));if(nw)verFicha(fichaRecepcion(nw),`<p class="hint">Folio <b>${r.folio}</b> guardado y agendado. Anótalo en la nota del trabajo.${r.recibo?" Recibo del anticipo: <b>"+esc(r.recibo)+"</b>.":""}</p>`);else modal(`<h2>Folio ${r.folio}</h2><p>Guardado y agendado.</p><button class="btn main" data-close>Listo</button>`)}catch(x){}return}
 if(id==="c-save"){const dn=$("c-dent").value,m=+$("c-monto").value||0,fo=$("c-forma").value;if(!m){toast("Escribe el monto");return}if(!reparto(dn,m).out.length){toast("No hay saldo por cobrar");return}
-try{const r=await busy(call("cobrar",TOKEN,dn,m,fo));const tx=ticket(r,dn,{EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"}[fo],m);await cargar();modal(`<h2>Recibo ${esc(r.recibo)}</h2><div class="ticket">${esc(tx)}</div><div class="acts"><button class="btn main" id="f-pago">Ficha para el doctor</button><button class="btn" id="share">Compartir / imprimir</button><button class="btn" id="copy">Copiar</button><button class="btn" data-close>Listo</button></div>`);V.tx=tx;V.pago=fichaPago(r,dn,{EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"}[fo],m)}catch(x){}return}
+const dio=$("c-dio")?$("c-dio").value.trim():"";if(dn.startsWith("CTA:")&&!dio){toast("Escribe quién dio el dinero");return}
+try{const r=await busy(call("cobrar",TOKEN,dn,m,fo,dio));const tx=ticket(r,dn,{EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"}[fo],m);await cargar();modal(`<h2>Recibo ${esc(r.recibo)}</h2><div class="ticket">${esc(tx)}</div><div class="acts"><button class="btn main" id="f-pago">Ficha para el doctor</button><button class="btn" id="share">Compartir / imprimir</button><button class="btn" id="copy">Copiar</button><button class="btn" data-close>Listo</button></div>`);V.tx=tx;V.pago=fichaPago(r,dn,{EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"}[fo],m)}catch(x){}return}
 if(id==="f-pago"){verFicha(V.pago);return}
+if(id==="f-cta"){verFicha(fichaCuenta(V.cd.slice(4)));return}
 if(id==="f-share"){shareFicha();return}
 if(id==="f-wa"){window.open("https://wa.me/"+V.ficha.num,"_blank");return}
 if(id==="share"){try{await navigator.share({text:V.tx})}catch(x){toast("Este celular no deja compartir desde aquí: usa Copiar")}return}
@@ -455,7 +474,7 @@ if(id==="e-ok"){const q=$("e-q").value.trim();if(!q){toast("¿Quién lo recibió
 if(id==="s-ok"){const fa=$("s-fase").value.trim(),es=$("s-esp").value.trim();if(!fa||!es){toast("Escribe la fase y qué se espera");return}try{await busy(call("standby",TOKEN,V.cur.f,fa,+$("s-inv").value||0,es));close();toast("En stand-by");await cargar()}catch(x){}return}
 if(id==="g-save"){const m=+$("g-monto").value||0;if(!m){toast("Escribe el monto");return}const f=await foto($("g-foto").files[0]);try{await busy(call("gasto",TOKEN,{fecha:$("g-fecha").value||hoy(),monto:m,con:$("g-con").value,det:$("g-det").value.trim(),con2:$("g-pago").value},f));toast("Gasto guardado");await cargar()}catch(x){}return}
 const md=t.closest("[data-med]");if(md){medForm(D.med.find(m=>m.row===+md.dataset.med));return}
-if(id==="m-save"){const o={row:t.dataset.row,n:$("m-n").value.trim(),ced:$("m-ced").value.trim(),wa:$("m-wa").value.trim(),tel:$("m-tel").value.trim(),mail:$("m-mail").value.trim(),clinica:$("m-cli").value.trim(),dir:$("m-dir").value.trim(),col:$("m-col").value.trim(),recep:$("m-recep").value,hor:$("m-hor").value.trim(),quien:$("m-quien").value.trim(),tipo:$("m-tipo").value,notas:$("m-notas").value.trim()};
+if(id==="m-save"){const o={row:t.dataset.row,n:$("m-n").value.trim(),ced:$("m-ced").value.trim(),wa:$("m-wa").value.trim(),tel:$("m-tel").value.trim(),mail:$("m-mail").value.trim(),clinica:$("m-cli").value.trim(),dir:$("m-dir").value.trim(),col:$("m-col").value.trim(),recep:$("m-recep").value,hor:$("m-hor").value.trim(),quien:$("m-quien").value.trim(),tipo:$("m-tipo").value,cta:$("m-cta").value,notas:$("m-notas").value.trim()};
 if(o.n.split(/\s+/).length<2){toast("Escribe el nombre completo");return}try{const n=await busy(call("guardarMedico",TOKEN,o));close();toast("Médico guardado");await cargar();if(V.desdeRecibir&&!o.row){V.desdeRecibir=false;V.nuevoMed=n;view="recibir";render();V.nuevoMed=null}}catch(x){}return}
 const ok=t.closest("[data-ok]");if(ok){try{await busy(call("revisarGasto",TOKEN,+ok.dataset.ok));await cargar()}catch(x){}return}
 const rm=t.closest("[data-reem]");if(rm){try{await busy(call("reembolso",TOKEN,+rm.dataset.g,rm.dataset.reem));await cargar()}catch(x){}return}
