@@ -174,7 +174,7 @@ return`<h2>Hola, ${esc(D.yo.n)}</h2><div class="today">${largo(t)}</div>
 <button class="btn" data-go="medicos" style="width:100%;margin-bottom:4px">Médicos (${D.med.length}) · dar de alta o ver datos</button>
 ${calHTML()}<div class="grp"><span>Ruta de hoy</span><span class="dt">${ddmm(t)}</span></div>${hoyL.map(card).join("")||'<p class="hint">No hay entregas para hoy.</p>'}`};
 
-V.wk=0;V.cs=null;
+V.wk=0;V.cs=null;V.lateOpen=false;
 const isoD=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 function fcol(w,t){if(w.est==="Entregado")return"s";if(w.due<t)return"r";const dd=(pd(w.due)-pd(t))/864e5;return dd<=2?"a":"g"}
 function calHTML(){const t=hoy(),b=pd(t),mon=new Date(b);mon.setDate(b.getDate()-((b.getDay()+6)%7)+7*V.wk);
@@ -186,7 +186,7 @@ const M=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"
 const chip=w=>`<button class="fc ${fcol(w,t)} ${V.cs&&V.cs.f===String(w.f)?"on":""}" data-cf="${esc(String(w.f))}">${esc(String(w.f))}</button>`;
 let h=`<div class="cal-h"><button data-wk="-1" aria-label="Semana anterior">‹</button><span class="wkt">Entregas<small>${fd(days[0])} al ${fd(days[days.length-1])}${V.wk===0?" · esta semana":""}</small></span><button data-wk="1" aria-label="Semana siguiente">›</button></div>`;
 if(V.wk!==0)h+=`<button class="btn sm" data-wk="0" style="margin-bottom:6px">Volver a esta semana</button>`;
-if(late.length)h+=`<div class="grp late" style="margin:6px 0 4px"><span>Atrasados</span><span>${late.length}</span></div><div class="cal-late">${late.map(chip).join("")}</div>`;
+if(late.length)h+=`<button class="grp late" data-lt="1" style="margin:6px 0 4px;width:100%;border:0;cursor:pointer;font:inherit;font-weight:800"><span>Atrasados · toca para ${V.lateOpen?"ocultar":"ver"}</span><span>${late.length} ${V.lateOpen?"▴":"▾"}</span></button>`+(V.lateOpen?`<div class="cal-late">${late.map(chip).join("")}</div>`:"");
 h+=`<div class="cal" style="grid-template-columns:repeat(${days.length},minmax(0,1fr))">`+days.map(d=>{const ws=enSem.filter(w=>w.due===d).sort((x,y)=>String(x.f).localeCompare(String(y.f),undefined,{numeric:true}));
 return`<div class="d ${d===t?"hoy":""} ${V.cs&&V.cs.d===d?"sel":""}" data-cd="${d}" role="button" tabindex="0" aria-label="Ver entregas del ${largo(d)}"><span class="dn">${DIAS[pd(d).getDay()]}${d===t?" · hoy":""}</span><span class="dd">${+d.slice(8)}</span>${ws.map(chip).join("")}</div>`}).join("")+`</div>`;
 h+=`<div class="cal-lg"><span><i style="background:#ef9a9a"></i>Atrasado</span><span><i style="background:#f0b44a"></i>Vence pronto</span><span><i style="background:#9ccd6a"></i>A tiempo</span><span><i style="background:#ccc"></i>Entregado</span></div><div id="cal-det">${calDet()}</div>`;return h}
@@ -217,7 +217,7 @@ V.cobrar=()=>`<h2>Cobrar</h2><label for="c-dent">Dentista</label><select class="
 V.trabajos=()=>{const t=hoy(),act=D.w.filter(w=>w.est!=="Entregado"&&enCuenta(w)),late=act.filter(w=>w.due&&w.due<t),fechas=[...new Set(act.filter(w=>w.due&&w.due>=t).map(w=>w.due))].sort();
 if(V.tmode==="rec")return `<h2 id="sec-proc">Trabajos</h2>${segT()}`+recView();
 let h=`<h2 id="sec-proc">Trabajos</h2>${segT()}<input class="in" id="t-bus" type="search" placeholder="Buscar por paciente, doctor o folio" value="${esc(V.q||"")}" autocomplete="off" style="margin:6px 0 4px"><div id="t-res"></div><div id="t-all"><p class="hint">${act.length} en proceso</p>`;
-if(late.length)h+=`<div class="grp late" id="sec-late"><span>Atrasados</span><span>${late.length}</span></div>`+late.map(card).join("");
+if(late.length)h+=`<button class="grp late" id="sec-late" data-lt="1" style="width:100%;border:0;cursor:pointer;font:inherit;font-weight:800"><span>Atrasados · toca para ${V.lateOpen?"ocultar":"ver"}</span><span>${late.length} ${V.lateOpen?"▴":"▾"}</span></button>`+(V.lateOpen?late.map(card).join(""):"");
 fechas.forEach(d=>{h+=`<div class="grp" ${d===t?'id="sec-hoy"':""}><span>${d===t?"Entrega hoy":"Entrega"}</span><span class="dt">${largo(d)}</span></div>`+act.filter(w=>w.due===d).map(card).join("")});
 const sf=act.filter(w=>!w.due);if(sf.length)h+=`<div class="grp done"><span>Sin fecha prometida</span><span>${sf.length}</span></div>`+sf.map(card).join("");
 const es=D.w.filter(w=>!enCuenta(w));if(es.length)h+=`<div class="grp wait" id="sec-wait"><span>En espera, no se cobra</span><span>${es.length}</span></div>`+es.map(card).join("");
@@ -411,6 +411,7 @@ if(id==="e-foto"&&e.target.files[0])$("e-img").innerHTML=`<img src="${URL.create
 $("sheet").addEventListener("change",e=>{if(e.target.id==="e-foto"&&e.target.files[0])$("e-img").innerHTML=`<img src="${URL.createObjectURL(e.target.files[0])}" alt="Entrega" style="max-width:100%;border-radius:12px;margin-top:8px">`});
 
 document.addEventListener("click",async e=>{const t=e.target,id=t.id;
+const lt=t.closest("[data-lt]");if(lt){V.lateOpen=!V.lateOpen;render();return}
 const tm=t.closest("[data-tm]");if(tm){V.tmode=tm.dataset.tm;render();return}
 const rpb=t.closest("[data-rp]");if(rpb){V.rp=rpb.dataset.rp;if(V.rp==="rango"&&!V.rd1){const r=rango();V.rd1=r[0];V.rd2=r[1]}render();return}
 const wkb=t.closest("[data-wk]");if(wkb){V.wk=+wkb.dataset.wk===0?0:V.wk+(+wkb.dataset.wk);V.cs=null;render();return}
@@ -425,7 +426,7 @@ try{await busy(call("cambiarPin",TOKEN,a,n));PIN_TMP="";toast("Tu PIN quedó gua
 if(id==="out"){try{await call("salir",TOKEN)}catch(x){}salirLocal();return}
 if(id==="back"||id==="home"){if(D){view="inicio";render()}return}
 if(t.closest("#r-duebig")){const i=$("r-due");try{i.showPicker()}catch(x){i.focus();i.click()}return}
-const g=t.closest("[data-go]");if(g){const gid=g.dataset.go;if(gid==="cobrar"||gid==="reporte"||gid==="medicos"){view=gid;render();return}view="trabajos";render();const el=document.getElementById(gid);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay trabajos en esa sección");return}
+const g=t.closest("[data-go]");if(g){const gid=g.dataset.go;if(gid==="cobrar"||gid==="reporte"||gid==="medicos"){view=gid;render();return}if(gid==="sec-late")V.lateOpen=true;V.tmode="ent";view="trabajos";render();const el=document.getElementById(gid);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay trabajos en esa sección");return}
 if(id==="r-add"){const j=readJ(),m=faltaJ(j,"");$("r-msg").innerHTML=m.length?`<div class="warn">${m.map(esc).join("<br>")}</div>`:"";if(m.length)return;if((V.items||[]).length>=7){toast("Máximo 8 trabajos por folio");return}
 V.items=[...(V.items||[]),j];limpiaJ();$("r-lista").innerHTML=listaR();$("r-jh").innerHTML=`<span>${jh()}</span>`;toast("Trabajo agregado. Llena el siguiente.");$("r-tipo").scrollIntoView({behavior:"smooth",block:"center"});return}
 const rmj=t.closest("[data-rmj]");if(rmj){V.items.splice(+rmj.dataset.rmj,1);$("r-lista").innerHTML=listaR();$("r-jh").innerHTML=`<span>${jh()}</span>`;return}
