@@ -143,9 +143,28 @@ function close(){$("modal").hidden=true}
 async function cargar(){D=await call("datos",TOKEN);MODO=D.modo||"LV";render()}
 function salirLocal(){TOKEN=null;D=null;try{localStorage.removeItem("labTok")}catch(x){}login()}
 
+/* ---------- huella / cara ---------- */
+const HK="labHuella",HNO="labHuellaNo";
+const hGet=()=>{try{return JSON.parse(localStorage.getItem(HK)||"null")}catch(x){return null}};
+const hSet=v=>{try{v?localStorage.setItem(HK,JSON.stringify(v)):localStorage.removeItem(HK)}catch(x){}};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const hVence=h=>!h||!h.alta||Math.round((pd(hoy())-pd(h.alta))/864e5)>30;
+async function hDisp(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(x){return false}}
+async function hPedir(cred){await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:ub64(cred)}],userVerification:"required",timeout:60000}})}
+async function hActivar(n){const c=await navigator.credentials.create({publicKey:{rp:{name:"Optimus-Odeika"},user:{id:rnd(16),name:n,displayName:n},challenge:rnd(32),pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+const dev=(hGet()||{}).dev||b64u(rnd(16)),r=await call("huellaAlta",TOKEN,dev,(navigator.userAgent||"").slice(0,120));hSet({n,dev,s:r.s,cred:b64u(c.rawId),alta:hoy()})}
+async function postLogin(n){const h=hGet();if(h&&h.n===n&&h.cred){try{const r=await call("huellaAlta",TOKEN,h.dev,"renovación");h.s=r.s;h.alta=hoy();hSet(h)}catch(x){}return}
+let no="";try{no=localStorage.getItem(HNO)||""}catch(x){}if(no===n||!(await hDisp()))return;
+V.hN=n;modal(`<h2>¿Entrar con tu huella o tu cara?</h2><p class="hint">Así ya no escribes el PIN: al abrir la app solo pones tu huella o tu cara. Tu huella nunca sale del celular. Cada 30 días te pedirá el PIN una vez.</p><button class="btn main" id="h-si">Sí, activar</button><button class="btn" id="h-no" style="margin-top:10px;width:100%">Ahora no</button>`)}
+async function hEntrar(){const h=hGet();if(!h)return;try{await hPedir(h.cred)}catch(x){toast("No se reconoció. Intenta otra vez o entra con tu PIN.");return}
+try{const r=await busy(call("huellaEntrar",h.n,h.dev,h.s));TOKEN=r.token;try{localStorage.setItem("labTok",TOKEN)}catch(x){}view="inicio";await busy(cargar())}catch(x){}}
+function candado(){const h=hGet();$("nav").hidden=true;$("usr").innerHTML="";$("screen").innerHTML=`<img src="logo.jpg" alt="Optimus-Odeika · Laboratorio Protésico Dental" style="display:block;width:100%;max-width:300px;margin:16px auto 0;border-radius:16px"><h2 style="margin-top:18px;text-align:center">Hola, ${esc(h.n)}</h2><button class="btn main" id="h-abrir" style="margin-top:14px">🔓 Entrar con huella o cara</button><button class="btn" id="h-pin" style="margin-top:10px;width:100%">Entrar con PIN</button>`}
+
 /* ---------- login ---------- */
 async function login(){$("nav").hidden=true;$("usr").innerHTML="";let us=[];try{us=await call("usuarios")}catch(e){}
-pick=pick||us[0];$("screen").innerHTML=`<img src="logo.jpg" alt="Optimus-Odeika · Laboratorio Protésico Dental" style="display:block;width:100%;max-width:300px;margin:16px auto 0;border-radius:16px"><h2 style="margin-top:18px">¿Quién eres?</h2><div class="users">${us.map(u=>`<button data-u="${esc(u)}" aria-pressed="${u===pick}">${esc(u)}</button>`).join("")}</div><label for="pin">PIN</label><input class="in" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="btn main" id="enter" style="margin-top:14px">Entrar</button><p class="hint">El celular recuerda quién entró. Solo se vuelve a escribir después de "Salir".</p>`}
+const hh=hGet();pick=pick||(hh&&hh.n)||us[0];$("screen").innerHTML=`<img src="logo.jpg" alt="Optimus-Odeika · Laboratorio Protésico Dental" style="display:block;width:100%;max-width:300px;margin:16px auto 0;border-radius:16px">${hh&&hh.cred&&!hVence(hh)?`<button class="btn main" id="h-login" style="margin-top:16px">🔓 Entrar con huella o cara · ${esc(hh.n)}</button>`:""}<h2 style="margin-top:18px">¿Quién eres?</h2><div class="users">${us.map(u=>`<button data-u="${esc(u)}" aria-pressed="${u===pick}">${esc(u)}</button>`).join("")}</div><label for="pin">PIN</label><input class="in" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="btn main" id="enter" style="margin-top:14px">Entrar</button><p class="hint">El celular recuerda quién entró. Solo se vuelve a escribir después de "Salir".</p>`}
 
 /* ---------- PIN propio ---------- */
 let PIN_TMP="";
@@ -445,7 +464,7 @@ const wkb=t.closest("[data-wk]");if(wkb){V.wk=+wkb.dataset.wk===0?0:V.wk+(+wkb.d
 const cf=t.closest("[data-cf]");if(cf){V.cs={f:cf.dataset.cf};render();const el=$("cal-det");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
 const cd=t.closest("[data-cd]");if(cd){V.cs={d:cd.dataset.cd};render();const el=$("cal-det");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
 const u=t.closest("[data-u]");if(u){pick=u.dataset.u;for(const b of document.querySelectorAll("[data-u]"))b.setAttribute("aria-pressed",b===u);return}
-if(id==="enter"){try{const pv=$("pin").value,r=await busy(call("login",pick,pv));TOKEN=r.token;try{localStorage.setItem("labTok",TOKEN)}catch(x){}view="inicio";if(r.cambiar){PIN_TMP=pv;pinForm(true);return}await busy(cargar())}catch(x){}return}
+if(id==="enter"){try{const pv=$("pin").value,r=await busy(call("login",pick,pv));TOKEN=r.token;try{localStorage.setItem("labTok",TOKEN)}catch(x){}view="inicio";if(r.cambiar){PIN_TMP=pv;pinForm(true);return}await busy(cargar());postLogin(pick)}catch(x){}return}
 if(id==="mypin"){pinForm(false);return}
 if(id==="pin-save"){const a=$("p-act").value.trim(),n=$("p-new").value.trim(),r2=$("p-rep").value.trim(),msg=x=>$("p-msg").innerHTML=`<div class="warn">${esc(x)}</div>`;
 if(!a){msg("Escribe tu PIN actual");return}if(!/^[1-9][0-9]{3,5}$/.test(n)){msg("El PIN nuevo debe tener de 4 a 6 números y no empezar con 0");return}if(n!==r2){msg("Los dos PIN nuevos no coinciden");return}
@@ -480,6 +499,10 @@ if(!c.pac||c.pac.split(/\s+/).length<2){msg("El paciente debe llevar nombre y ap
 try{const r=await busy(call("editar",TOKEN,w.f,c,mot));await busy(cargar());if(!r.cambios){close();toast("No había nada que cambiar");return}
 const nw=D.w.find(x=>String(x.f)===String(w.f));modal(`<h2>Cambios guardados</h2><p>Se guardaron ${r.cambios} ${r.cambios===1?"cambio":"cambios"} en ${esc(w.f)} y quedaron anotados con tu nombre.</p><p class="hint">Si el doctor ya tenía su ficha, mándale la nueva.</p><div class="acts"><button class="btn main" id="x-ficha">Mandar ficha nueva</button><button class="btn" data-close>Listo</button></div>`);V.cur=nw}catch(x){}return}
 if(id==="x-ficha"){const w=V.cur;if(w)verFicha(w.est==="Entregado"?fichaEntrega(w):fichaRecepcion(w));return}
+if(id==="h-si"){try{await busy(hActivar(V.hN));close();toast("Listo: la próxima vez entras con tu huella o cara")}catch(x){toast("No se pudo activar en este celular")}return}
+if(id==="h-no"){try{localStorage.setItem(HNO,V.hN)}catch(x){}close();return}
+if(id==="h-login"||id==="h-abrir"){if(id==="h-abrir"){try{await hPedir(hGet().cred);view="inicio";await busy(cargar())}catch(x){toast("No se reconoció. Intenta otra vez o entra con tu PIN.")}}else await hEntrar();return}
+if(id==="h-pin"){salirLocal();return}
 if(id==="e-ok"){const q=$("e-q").value.trim();if(!q){toast("¿Quién lo recibió?");return}const fe=$("e-fe").value||hoy();if(fe>hoy()){toast("La fecha no puede ser futura");return}const mo=fe<hoy()?motVal("e-mot"):"";if(fe<hoy()&&!mo){toast("Elige por qué se captura tarde");return}const f=await foto($("e-foto").files[0]);try{const fo=V.cur.f;await busy(call("entregar",TOKEN,fo,q,f,fe,mo));close();toast("Entregado");await busy(cargar());const nw=D.w.find(x=>x.f===fo);if(nw)verFicha(fichaEntrega(nw))}catch(x){}return}
 if(id==="s-ok"){const fa=$("s-fase").value.trim(),es=$("s-esp").value.trim();if(!fa||!es){toast("Escribe la fase y qué se espera");return}try{await busy(call("standby",TOKEN,V.cur.f,fa,+$("s-inv").value||0,es));close();toast("En stand-by");await cargar()}catch(x){}return}
 if(id==="g-save"){const m=+$("g-monto").value||0;if(!m){toast("Escribe el monto");return}const f=await foto($("g-foto").files[0]);try{await busy(call("gasto",TOKEN,{fecha:$("g-fecha").value||hoy(),monto:m,con:$("g-con").value,det:$("g-det").value.trim(),con2:$("g-pago").value},f));toast("Gasto guardado");await cargar()}catch(x){}return}
@@ -506,7 +529,7 @@ $("screen").innerHTML=`<h2 style="margin-top:22px">Verificación de comprobante<
 const VCODE=new URLSearchParams(location.search).get("v");
 if(VCODE){verPublico(VCODE)}else{
 try{TOKEN=localStorage.getItem("labTok")}catch(x){}
-if(TOKEN){busy(cargar()).catch(e=>{if(!/CREA_PIN/.test((e&&e.message)||""))salirLocal()})}else login();}
+const H0=hGet();if(TOKEN&&H0&&H0.cred&&!hVence(H0)){candado()}else if(TOKEN&&H0&&H0.cred&&hVence(H0)){salirLocal();toast("Ya pasaron 30 días: entra con tu PIN para renovar la huella")}else if(TOKEN){busy(cargar()).catch(e=>{if(!/CREA_PIN/.test((e&&e.message)||""))salirLocal()})}else login();}
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 }
 </script>
