@@ -86,7 +86,7 @@ table.acct{width:100%;border-collapse:collapse;font-size:14px}
 .ticket{background:#fff;color:#111;font:13px/1.4 ui-monospace,Menlo,monospace;padding:14px;border:1px dashed #999;border-radius:6px;white-space:pre;overflow-x:auto}
 .modal{position:fixed;inset:0;background:#0009;display:grid;place-items:end center;padding:16px;z-index:9}
 .modal[hidden]{display:none}
-.sheet{background:#fff;border-radius:22px;padding:16px 18px 18px;width:min(520px,100%);max-height:88svh;overflow:auto}
+.sheet>.back{position:sticky;top:0;z-index:2;margin:0 0 10px;box-shadow:0 0 0 7px #fff}.sheet{background:#fff;border-radius:22px;padding:16px 18px 18px;width:min(520px,100%);max-height:88svh;overflow:auto}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--mag);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:10;max-width:90vw}
 .toast[hidden]{display:none}
 .busy{position:fixed;inset:0;background:#fff9;display:grid;place-items:center;z-index:20;font-weight:800;color:var(--teal)}
@@ -138,10 +138,17 @@ let j;try{j=await res.json()}catch(x){throw new Error("El servidor no respondió
 function call(fn,...a){return api(fn,...a).catch(e=>{const m=e.message||String(e);if(/CREA_PIN/.test(m)){pinForm(true)}else{toast(m);if(/sesión/.test(m)){salirLocal()}}throw e})}
 async function busy(p){$("wait").hidden=false;try{return await p}finally{$("wait").hidden=true}}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
-function modal(h){$("sheet").innerHTML=h;$("modal").hidden=false}
-function close(){$("modal").hidden=true}
+/* regresar: cada pantalla o ventana que se abre deja un paso, para la flecha de la app y la del celular */
+const NV=[];try{history.replaceState({lab:0},"")}catch(x){}
+function nvAdd(it){const t=NV[NV.length-1];if(t&&t.dead)NV[NV.length-1]=it;else{NV.push(it);try{history.pushState({lab:NV.length},"")}catch(x){}}}
+function regresar(){if(NV.length)history.back();else if(D){view="inicio";render()}}
+window.addEventListener("popstate",e=>{const n=(e.state&&e.state.lab)||0;if(n>=NV.length){if(n>NV.length)history.back();return}
+const t=NV.pop();if(t.m){if(t.dead)history.back();else $("modal").hidden=true;return}
+$("modal").hidden=true;if(!D)return;view=t.v;render.volver=true;render();render.volver=false;window.scrollTo(0,t.y)});
+function modal(h){if($("modal").hidden)nvAdd({m:1});$("sheet").innerHTML='<button class="back" data-close>← Regresar</button>'+h;$("modal").hidden=false;$("sheet").scrollTop=0}
+function close(){$("modal").hidden=true;const t=NV[NV.length-1];if(t&&t.m)t.dead=true}
 async function cargar(){D=await call("datos",TOKEN);MODO=D.modo||"LV";render()}
-function salirLocal(){TOKEN=null;D=null;try{localStorage.removeItem("labTok")}catch(x){}login()}
+function salirLocal(){TOKEN=null;D=null;V.fx=null;try{localStorage.removeItem("labTok")}catch(x){}login()}
 
 /* ---------- huella / cara ---------- */
 const HK="labHuella",HNO="labHuellaNo";
@@ -168,8 +175,8 @@ const hh=hGet();pick=pick||(hh&&hh.n)||us[0];$("screen").innerHTML=`<img src="lo
 
 /* ---------- PIN propio ---------- */
 let PIN_TMP="";
-function pinForm(forzado){$("nav").hidden=true;$("usr").innerHTML=`<button class="out" id="out">Salir</button>`;
-$("screen").innerHTML=`${forzado?"":`<button class="back" id="back">← Inicio</button>`}<h2 style="margin-top:20px">${forzado?"Crea tu PIN":"Cambiar mi PIN"}</h2>
+function pinForm(forzado){if(!forzado&&D)nvAdd({v:view,y:window.scrollY});$("nav").hidden=true;$("usr").innerHTML=`<button class="out" id="out">Salir</button>`;
+$("screen").innerHTML=`${forzado?"":`<button class="back" id="back">← Regresar</button>`}<h2 style="margin-top:20px">${forzado?"Crea tu PIN":"Cambiar mi PIN"}</h2>
 ${forzado?`<p class="hint">Isaac te dio un PIN temporal. Ahora elige uno que solo tú sepas. Lo usarás cada vez que entres.</p>`:""}
 <div ${forzado&&PIN_TMP?"hidden":""}><label for="p-act">PIN ${forzado?"temporal":"actual"}</label><input class="in" id="p-act" type="password" inputmode="numeric" maxlength="6" autocomplete="off" value="${forzado?esc(PIN_TMP):""}"></div>
 <label for="p-new">PIN nuevo (4 a 6 números)</label><input class="in" id="p-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
@@ -192,6 +199,7 @@ return`<h2>Hola, ${esc(D.yo.n)}</h2><div class="today">${largo(t)}</div>
 <div class="tiles"><button class="tile" data-go="sec-hoy"><b>${hoyL.length}</b><span>entregas hoy</span></button><button class="tile ${late.length?"hot":""}" data-go="sec-late"><b>${late.length}</b><span>atrasados</span></button><button class="tile" data-go="sec-proc"><b>${act.length}</b><span>en proceso</span></button><button class="tile" data-go="sec-wait"><b>${D.w.filter(w=>!enCuenta(w)).length}</b><span>en espera</span></button><button class="tile" data-go="cobrar"><b class="money">${$$(debe)}</b><span>por cobrar${debeC?` · ${$$(debeC)} en cuentas de grupo`:""}</span></button><button class="tile" data-go="reporte"><b class="money">${$$(isa()?isaacT:corte(D.yo.c).dar)}</b><span>${isa()?"falta que te entreguen":"tienes que darle a Isaac"}</span></button></div>
 <button class="btn" data-go="medicos" style="width:100%;margin-bottom:4px">Médicos (${D.med.length}) · dar de alta o ver datos</button>
 ${isa()?`<button class="btn" data-go="estados" style="width:100%;margin-bottom:4px">Estados de cuenta del mes</button>`:""}
+${verFin()?`<button class="btn" data-go="finanzas" style="width:100%;margin-bottom:4px">Finanzas</button>`:""}
 ${calHTML()}<div class="grp"><span>Ruta de hoy</span><span class="dt">${ddmm(t)}</span></div>${hoyL.map(card).join("")||'<p class="hint">No hay entregas para hoy.</p>'}`};
 
 V.wk=0;V.cs=null;V.lateOpen=false;
@@ -306,8 +314,8 @@ if(adm){if(nv.length)h+=`<div class="grp"><span>Trabajos nuevos por revisar</spa
 h+=`<div class="grp late"><span>Folios que faltan</span><span>${gaps.length}</span></div><p class="hint">${gaps.length?gaps.join(", "):"Ningún folio brincado."}</p><div class="grp done"><span>Sin precio</span><span>${sp.length}</span></div><p class="hint">${sp.map(w=>w.f).join(", ")||"Todos tienen precio."}</p>`}
 return h};
 
-function render(){if(!D){login();return}$("nav").hidden=false;$("usr").innerHTML=`${esc(D.yo.n)}<button class="out" id="mypin">PIN</button><button class="out" id="out">Salir</button>`;
-$("screen").innerHTML=(view!=="inicio"?`<button class="back" id="back">← Inicio</button>`:"")+V[view]();
+function render(){if(!D){login();return}if(render.v&&render.v!==view&&!render.volver)nvAdd({v:render.v,y:window.scrollY});render.v=view;$("nav").hidden=false;$("usr").innerHTML=`${esc(D.yo.n)}<button class="out" id="mypin">PIN</button><button class="out" id="out">Salir</button>`;
+$("screen").innerHTML=(view!=="inicio"?`<button class="back" id="back">← Regresar</button>`:"")+V[view]();
 for(const b of $("nav").children)b.setAttribute("aria-current",b.dataset.v===view);if(view==="trabajos"&&V.q)buscar(V.q);window.scrollTo(0,0);if(view==="cobrar")acct();if(view==="recibir")ctaR()}
 
 /* ---------- recibir: fechas ---------- */
@@ -463,6 +471,32 @@ return`<h2>Estados de cuenta</h2><div class="cal-h"><button data-em="-1" aria-la
 <div class="tiles"><div class="tile"><b class="money">${$$(tot)}</b><span>por pagar de lo entregado</span></div><div class="tile"><b>${n} de ${all.length}</b><span>enviados</span></div></div>
 <p class="hint">Mándalos del 1 al 5 de cada mes con lo del mes anterior. Revisa cada uno antes de enviarlo.</p>
 ${G.length?`<div class="grp"><span>Cuentas de grupo</span><span>${G.length}</span></div>${G.map(row).join("")}`:""}${I.length?`<div class="grp done"><span>Doctores</span><span>${I.length}</span></div>${I.map(row).join("")}`:""}${all.length?"":'<p class="hint">Nadie tuvo movimiento ni debe en este mes.</p>'}`};
+/* ---------- finanzas ---------- */
+const esIsaac=()=>D?.yo?.c==="ISA",verFin=()=>isa()||D?.yo?.c==="ALE";
+const FORM={EFE:"Efectivo",TR:"Transferencia",TA:"Tarjeta"};
+function finMes(ym){const W={};D.w.forEach(w=>W[w.f]=w);const en=x=>(x||"").slice(0,7)===ym,sum=(l,k,m)=>{const o={};l.forEach(x=>{const n=k(x);o[n]=(o[n]||0)+m(x)});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+const pg=D.pg.filter(p=>en(p.fecha||W[p.f]?.rec)),gs=D.gs.filter(g=>en(g.fecha)),t=l=>l.reduce((a,x)=>a+x.monto,0),m=x=>x.monto;
+return{pg,gs,entro:t(pg),gasto:t(gs),forma:sum(pg,p=>FORM[p.forma]||"Sin anotar cómo pagó",m),doc:sum(pg,p=>{const d=W[p.f]?.d||"Sin doctor",c=ctaDe(d);return c?"Cuenta "+c:"C.D. "+d},m),con:sum(gs,g=>g.con||"Otro",m),con2:sum(gs,g=>PAGO[g.con2]||g.con2,m),yo:t(pg.filter(p=>p.isaac)),falta:t(pg.filter(p=>!p.isaac)),
+sinP:D.w.filter(w=>w.precio==null&&w.est==="Entregado").length}}
+function cargaFijos(ym){V.fx=V.fx||{};if(V.fx[ym])return;V.fx[ym]={car:1};call("fijos",TOKEN,ym).then(r=>{if(!V.fx)return;V.fx[ym]=r;if(view==="finanzas"&&V.finM===ym){const y=window.scrollY;render();window.scrollTo(0,y)}}).catch(()=>{if(V.fx)delete V.fx[ym]})}
+const tabla=(l,vacio)=>l.length?`<table class="acct">${l.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="money">${$$(b)}</td></tr>`).join("")}</table>`:`<p class="hint">${vacio}</p>`;
+V.finanzas=()=>{if(!verFin())return'<p class="hint">No tienes acceso a esta parte.</p>';const ac=hoy().slice(0,7),ym=V.finM=V.finM||ac,f=finMes(ym),yo=esIsaac();if(yo)cargaFijos(ym);const fx=yo?V.fx[ym]:null,list=!yo||!fx||fx.car;
+const mk=dn=>({dn,e:edoMes_(D,docsSel(dn),ym,hoy())}),ok=x=>x.e.debe||x.e.procTot||x.e.sinP.length,deb=x=>x.e.debe||x.e.sinP.length,ord=(a,b)=>b.e.debe-a.e.debe,G=(D.ctas||[]).map(c=>mk("CTA:"+c.n)).filter(ok).sort(ord),I=D.dent.filter(d=>!ctaDe(d)).map(mk).filter(ok).sort(ord),all=[...G,...I],debe=all.reduce((a,x)=>a+x.e.debe,0),proc=all.reduce((a,x)=>a+x.e.procTot-x.e.procAb,0);
+let h=`<h2>Finanzas</h2><div class="cal-h"><button data-fm="-1" aria-label="Mes anterior">‹</button><span class="wkt">${mesTxt(ym)}<small>${ym===ac?"mes en curso, hasta hoy":"mes completo"}</small></span><button data-fm="1" aria-label="Mes siguiente" ${ym>=ac?"disabled":""}>›</button></div>
+<div class="tiles"><div class="tile"><b class="money">${$$(f.entro)}</b><span>entró</span></div><div class="tile"><b class="money">${$$(f.gasto)}</b><span>gastos capturados</span></div><div class="tile"><b class="money">${$$(debe)}</b><span>por cobrar de lo entregado</span></div></div>`;
+if(yo){const fj=list?[]:fx.l,tf=fj.reduce((a,x)=>a+x.monto,0),tiene=n=>fj.find(x=>x.con===n),falt=list?[]:fx.base.filter(b=>!tiene(b.n)).map(b=>b.n),q=f.entro-f.gasto-tf,full=!list&&!falt.length&&!f.sinP&&ym<ac;
+h+=`<div class="grp" style="background:#5b4a8a"><span>${full?"Utilidad del mes":"Lo que va quedando"}</span><span>🔒 solo tú</span></div>`+(list?'<p class="hint">Cargando…</p>':`<table class="acct"><tr><td>Entró</td><td class="money">${$$(f.entro)}</td></tr><tr><td>Menos gastos capturados</td><td class="money">−${$$(f.gasto)}</td></tr><tr><td>Menos gastos fijos y nómina</td><td class="money">−${$$(tf)}</td></tr><tr class="debe" ${q<0?"":'style="--mag:var(--teal)"'}><td>${full?"Utilidad":"Quedó"}</td><td class="money">${q<0?"−":""}${$$(Math.abs(q))}</td></tr></table>
+${full?"":`<div class="warn"><b>Todavía no es la utilidad real.</b>${falt.length?"<br>Falta anotar: "+falt.map(esc).join(", ")+".":""}${f.sinP?`<br>Hay ${f.sinP} ${f.sinP===1?"trabajo entregado":"trabajos entregados"} sin precio.`:""}${ym===ac?"<br>El mes no ha terminado.":""}</div>`}
+<div class="grp" style="background:#5b4a8a"><span>Gastos fijos y nómina</span><span class="money">${$$(tf)}</span></div>
+${[...fx.base.map(b=>({n:b.n,ref:b.ref,x:tiene(b.n)})),...fj.filter(x=>!fx.base.some(b=>b.n===x.con)).map(x=>({n:x.con,x}))].map(r=>`<div class="card"><div class="l1"><span>${esc(r.n)}</span><span class="money">${r.x?$$(r.x.monto):'<span class="pill">sin anotar</span>'}</span></div><div class="l2">${r.x?`Pagado <strong>${largo(r.x.fecha)}</strong> · ${esc(FORM[r.x.forma]||"")}`:r.ref?"Referencia: "+$$(r.ref)+" al mes":""}</div><div class="acts"><button class="btn sm" data-fijo="${esc(r.n)}">${r.x?"Cambiar":"Anotar pago"}</button></div></div>`).join("")}
+<button class="btn" data-fijo="" style="width:100%;margin-top:4px">+ Otro gasto fijo</button>`)}
+h+=`<div class="grp done"><span>Entradas</span><span class="money">${$$(f.entro)}</span></div>${tabla(f.forma,"No hay cobros en este mes.")}${f.doc.length?`<label>Quién pagó</label>${tabla(f.doc,"")}`:""}
+<div class="grp late"><span>Gastos capturados</span><span class="money">${$$(f.gasto)}</span></div>${tabla(f.con,"No hay gastos capturados en este mes.")}${f.con2.length?`<label>Con qué se pagó</label>${tabla(f.con2,"")}`:""}<p class="hint">Son los de la pestaña Gastos. No incluye renta, luz, internet ni nómina.</p>
+<div class="grp"><span>Por cobrar de lo entregado</span><span class="money">${$$(debe)}</span></div>${all.length?`<table class="acct">${all.filter(deb).map(({dn,e})=>`<tr><td>${dn.startsWith("CTA:")?`<b>${esc(lbl(dn))}</b>`:esc(lbl(dn))}${e.sinP.length?' <span class="pill">falta precio</span>':""}</td><td class="money">${e.debe||!e.sinP.length?$$(e.debe):"—"}</td></tr>`).join("")}<tr class="tot"><td>Se cobrará al entregar lo que está en proceso</td><td class="money">${$$(proc)}</td></tr></table>`:'<p class="hint">Nadie debe.</p>'}`;
+if(yo)h+=`<div class="grp wait"><span>¿Dónde está lo que entró?</span></div><table class="acct"><tr><td>Ya te lo entregaron</td><td class="money">${$$(f.yo)}</td></tr><tr><td>Falta que te lo entreguen</td><td class="money">${$$(f.falta)}</td></tr></table><button class="btn" data-go="reporte" style="width:100%;margin-top:8px">Ver los cortes</button>`;
+return h};
+function fijoForm(n){const fx=V.fx[V.finM],x=fx.l.find(y=>y.con===n)||{},ult=V.finM+"-"+pad(new Date(+V.finM.slice(0,4),+V.finM.slice(5),0).getDate()),mx=ult<hoy()?ult:hoy();modal(`<h2>${n?esc(n):"Otro gasto fijo"}</h2><p class="hint">${mesTxt(V.finM)} · solo tú lo ves</p>${n?"":'<label for="fx-n">¿Qué gasto es?</label><input class="in" id="fx-n" placeholder="Ej. Contador">'}<div class="row2"><div><label for="fx-m">Monto pagado $</label><input class="in" id="fx-m" type="number" min="0" inputmode="decimal" value="${x.monto||""}"></div><div><label for="fx-f">Fecha</label><input class="in" id="fx-f" type="date" min="${V.finM}-01" max="${mx}" value="${x.fecha||mx}"></div></div>
+<label for="fx-p">Forma de pago</label><select class="in" id="fx-p">${Object.entries(FORM).map(([k,v])=>`<option value="${k}" ${x.forma===k?"selected":""}>${v}</option>`).join("")}</select><button class="btn main" id="fx-save" data-n="${esc(n)}" style="margin-top:14px">Guardar</button>${x.monto?`<button class="btn" id="fx-del" data-n="${esc(n)}" style="width:100%;margin-top:8px">Quitar de este mes</button>`:""}`)}
 function fichaEntrega(w){const s=saldo(w);return{tipo:"Entrega",ref:w.f,num:"Folio "+w.f,titulo:"COMPROBANTE DE ENTREGA",doc:w.d,rows:[
 {l:"Doctor(a)",v:"C.D. "+w.d},{l:"Paciente",v:w.p||"—"},{l:"Trabajo",v:(w.kn||w.k||"")+(w.u?" × "+w.u:"")},{sep:1},
 {l:"Entregado",v:w.ent?fLarga(w.ent.fecha):fLarga(hoy()),big:1,c:"#1A7F7A"},{l:"Recibió",v:w.ent?.quien||"—"},{sep:1},
@@ -514,6 +548,10 @@ const lt=t.closest("[data-lt]");if(lt){V.lateOpen=!V.lateOpen;render();return}
 const tm=t.closest("[data-tm]");if(tm){V.tmode=tm.dataset.tm;render();return}
 const rpb=t.closest("[data-rp]");if(rpb){V.rp=rpb.dataset.rp;if(V.rp==="rango"&&!V.rd1){const r=rango();V.rd1=r[0];V.rd2=r[1]}render();return}
 const wkb=t.closest("[data-wk]");if(wkb){V.wk=+wkb.dataset.wk===0?0:V.wk+(+wkb.dataset.wk);V.cs=null;render();return}
+const fm=t.closest("[data-fm]");if(fm){V.finM=mesMas(V.finM,+fm.dataset.fm);render();return}
+const fj=t.closest("[data-fijo]");if(fj){fijoForm(fj.dataset.fijo);return}
+if(id==="fx-save"||id==="fx-del"){const ym=V.finM,n=t.dataset.n||$("fx-n").value.trim(),m=id==="fx-del"?0:+$("fx-m").value||0;if(!n){toast("Escribe qué gasto es");return}if(id==="fx-save"&&m<=0){toast("Escribe el monto");return}const fe=$("fx-f").value;if(!fe||fe.slice(0,7)!==ym||fe>hoy()){toast("La fecha debe ser de "+mesTxt(ym)+" y no futura");return}
+try{const r=await busy(call("guardarFijo",TOKEN,ym,n,m,$("fx-p").value,fe));V.fx[ym]=r;close();const y=window.scrollY;render();window.scrollTo(0,y);toast(m?"Guardado":"Se quitó")}catch(x){}return}
 const em=t.closest("[data-em]");if(em){V.edoM=mesMas(V.edoM,+em.dataset.em);render();return}
 const ed=t.closest("[data-edo]");if(ed){const dn=ed.dataset.edo;verFicha(fichaEstado(dn,V.edoM),`<p class="hint">${esc(lbl(dn))} · ${mesTxt(V.edoM)}. Revísalo antes de enviarlo y, cuando lo mandes, toca "Ya lo envié" en la lista.</p>`);return}
 const ek=t.closest("[data-edok]");if(ek){const dn=ek.dataset.edok,ya=((D.edo||{})[V.edoM]||{})[dn];try{D.edo=await busy(call("marcarEdo",TOKEN,V.edoM,dn,!ya));const y=window.scrollY;render();window.scrollTo(0,y)}catch(x){}return}
@@ -526,9 +564,10 @@ if(id==="pin-save"){const a=$("p-act").value.trim(),n=$("p-new").value.trim(),r2
 if(!a){msg("Escribe tu PIN actual");return}if(!/^[1-9][0-9]{3,5}$/.test(n)){msg("El PIN nuevo debe tener de 4 a 6 números y no empezar con 0");return}if(n!==r2){msg("Los dos PIN nuevos no coinciden");return}
 try{await busy(call("cambiarPin",TOKEN,a,n));PIN_TMP="";toast("Tu PIN quedó guardado");view="inicio";await busy(cargar())}catch(x){}return}
 if(id==="out"){try{await call("salir",TOKEN)}catch(x){}salirLocal();return}
-if(id==="back"||id==="home"){if(D){view="inicio";render()}return}
+if(id==="back"){regresar();return}
+if(id==="home"){if(D){view="inicio";render()}return}
 if(t.closest("#r-duebig")){const i=$("r-due");try{i.showPicker()}catch(x){i.focus();i.click()}return}
-const g=t.closest("[data-go]");if(g){const gid=g.dataset.go;if(gid==="cobrar"||gid==="reporte"||gid==="medicos"||gid==="estados"){view=gid;render();return}if(gid==="sec-late")V.lateOpen=true;V.tmode="ent";view="trabajos";render();const el=document.getElementById(gid);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay trabajos en esa sección");return}
+const g=t.closest("[data-go]");if(g){const gid=g.dataset.go;if(gid==="cobrar"||gid==="reporte"||gid==="medicos"||gid==="estados"||gid==="finanzas"){view=gid;render();return}if(gid==="sec-late")V.lateOpen=true;V.tmode="ent";view="trabajos";render();const el=document.getElementById(gid);if(el)el.scrollIntoView({behavior:"smooth"});else toast("No hay trabajos en esa sección");return}
 if(id==="r-add"){const j=readJ(),m=faltaJ(j,"");$("r-msg").innerHTML=m.length?`<div class="warn">${m.map(esc).join("<br>")}</div>`:"";if(m.length)return;if((V.items||[]).length>=7){toast("Máximo 8 trabajos por folio");return}
 V.items=[...(V.items||[]),j];limpiaJ();$("r-lista").innerHTML=listaR();$("r-jh").innerHTML=`<span>${jh()}</span>`;toast("Trabajo agregado. Llena el siguiente.");$("r-tipo").scrollIntoView({behavior:"smooth",block:"center"});return}
 const rmj=t.closest("[data-rmj]");if(rmj){V.items.splice(+rmj.dataset.rmj,1);$("r-lista").innerHTML=listaR();$("r-jh").innerHTML=`<span>${jh()}</span>`;return}
